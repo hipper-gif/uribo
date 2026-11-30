@@ -1,4 +1,5 @@
 import { useState, useMemo, Fragment } from 'react'
+import { MGMT_FEE_LABEL } from '../lib/demo'
 import { useStores, useItemMaster, useMonthlyData } from '../lib/useBeautyData'
 import { FISCAL_MONTHS, MONTH_LABELS, EXPENSE_CATEGORIES, MGMT_FEE_CODE, currentFiscalYear, formatPercent, formatMan, formatAmount, calcDerivedAmount } from '../lib/types'
 
@@ -177,7 +178,7 @@ export function MonthlyReport() {
               {aMgmt > 0 && (
                 <>
                   <div className="mcard-row" style={{ paddingLeft: 12, color: 'var(--ink-3)' }}>
-                    <span className="lbl">Twinkle代</span>
+                    <span className="lbl">{MGMT_FEE_LABEL}</span>
                     <span className="val" style={{ color: 'var(--ink-3)' }}>−{formatMan(aMgmt)}円</span>
                   </div>
                   <div className="mcard-row emphasis">
@@ -348,7 +349,7 @@ export function MonthlyReport() {
                     {aMgmt > 0 && (
                       <>
                         <tr className="mgmt-fee-row">
-                          <td className="col-label" style={{ paddingLeft: 24, color: 'var(--ink-3)' }}>Twinkle代</td>
+                          <td className="col-label" style={{ paddingLeft: 24, color: 'var(--ink-3)' }}>{MGMT_FEE_LABEL}</td>
                           <td className="num num-target" style={{ color: 'var(--ink-3)' }}>—</td>
                           <td className="num" style={{ color: 'var(--ink-3)' }}>{formatMan(aMgmt)}</td>
                           <td /><td /><td className="num num-dim">{pMgmt ? formatMan(pMgmt) : '—'}</td><td />

@@ -2,6 +2,8 @@
 // （/api.php/mneme/employees、セッション認証）を経由する。
 // admin/sysadmin セッションでは全カラム取得可（うりぼー利用者は admin 前提）。
 
+import { IS_DEMO, demoStaff } from './demo'
+
 const API_URL = import.meta.env.VITE_API_URL
 
 export interface MnemeEmployee {
@@ -21,6 +23,7 @@ export interface MnemeEmployee {
 }
 
 export async function fetchBeautyStaff(): Promise<MnemeEmployee[]> {
+  if (IS_DEMO) return demoStaff<MnemeEmployee[]>()
   const params = new URLSearchParams({
     or: '(primary_department.eq.美容,departments.cs.{美容})',
     is_active: 'eq.1',
@@ -52,6 +55,7 @@ export interface SalaryGrade {
 }
 
 export async function fetchSalaryGrades(): Promise<SalaryGrade[]> {
+  if (IS_DEMO) return []
   const params = new URLSearchParams({
     department_id: 'eq.3',
     order: 'effective_from.desc,employment_type,sort_order',

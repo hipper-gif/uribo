@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
+import { useEffect, useState, lazy, Suspense } from 'react'
+import { BrowserRouter, HashRouter, Routes, Route, NavLink } from 'react-router-dom'
+import { IS_DEMO, BRAND_NAME, BRAND_SUB, PRINT_TITLE } from './lib/demo'
 import { AnnualView } from './pages/AnnualView'
 import { QuarterlyView } from './pages/QuarterlyView'
 import { MonthlyReport } from './pages/MonthlyReport'
 import { DataEntry } from './pages/DataEntry'
 import { TargetSetting } from './pages/TargetSetting'
-import { Payroll } from './pages/Payroll'
-import { TkcCompare } from './pages/TkcCompare'
-import GradeTable from './pages/GradeTable'
+// デモ版の束に入れない画面（判定は inline で書く＝ビルド時に枝ごと消える）
+const NO_INTERNAL = import.meta.env.VITE_DEMO === '1'
+const Payroll = NO_INTERNAL ? null : lazy(() => import('./pages/Payroll').then(m => ({ default: m.Payroll })))
+const TkcCompare = NO_INTERNAL ? null : lazy(() => import('./pages/TkcCompare').then(m => ({ default: m.TkcCompare })))
+const GradeTable = NO_INTERNAL ? null : lazy(() => import('./pages/GradeTable'))
 import { ReportSet } from './pages/ReportSet'
 
 // ボトムタブ用ラインアイコン(上部の印刷アイコンと同じストローク言語。currentColorでアクティブ色追従)
@@ -40,13 +43,16 @@ const NAV = [
   { to: '/report', label: '報告', idx: '08' },
 ]
 
+// デモ版に出さない画面（社内の従業員台帳・等級表・税理士の仕訳に依存するもの）
+const DEMO_HIDDEN = new Set(['/payroll', '/grades', '/tkc-compare'])
+
 // 管理者専用ナビ(?admin=1 で表示)
 const ADMIN_NAV = [
   { to: '/tkc-compare', label: 'TKC比較', idx: '★' },
 ]
 
-const NICOLIO_HOME = 'https://twinklemark.xsrv.jp/nicolio/'
-const AUTH_URL = (import.meta.env.VITE_API_URL as string).replace('/api.php', '') + '/auth.php'
+const NICOLIO_HOME = NO_INTERNAL ? '' : 'https://twinklemark.xsrv.jp/nicolio/'
+const AUTH_URL = NO_INTERNAL ? '' : (import.meta.env.VITE_API_URL as string).replace('/api.php', '') + '/auth.php'
 
 type AuthState = 'loading' | 'ok' | 'unauthed' | 'denied'
 
@@ -56,8 +62,9 @@ type AuthState = 'loading' | 'ok' | 'unauthed' | 'denied'
  * 2026-06-11 以前は埋め込みトークンで誰でも閲覧できる状態だった。
  */
 function useAuthGate(): AuthState {
-  const [state, setState] = useState<AuthState>('loading')
+  const [state, setState] = useState<AuthState>(IS_DEMO ? 'ok' : 'loading')
   useEffect(() => {
+    if (NO_INTERNAL) return  // デモ版はログインなし・サーバーに問い合わせない
     let cancelled = false
     fetch(`${AUTH_URL}?action=me`, { credentials: 'include' })
       .then(async res => {
@@ -74,6 +81,7 @@ function useAuthGate(): AuthState {
 }
 
 function AuthMessage({ state }: { state: AuthState }) {
+  if (NO_INTERNAL) return null
   return (
     <div style={{ textAlign: 'center', padding: '80px 24px', fontFamily: 'sans-serif' }}>
       {state === 'loading' && <p>認証確認中…</p>}
@@ -100,7 +108,7 @@ function PrintStamp() {
   }, [])
   return (
     <div className="print-stamp">
-      <span>うりぼー（美容部 売上管理）</span>
+      <span>{PRINT_TITLE}</span>
       <span>印刷 {at.toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
     </div>
   )
@@ -109,23 +117,25 @@ function PrintStamp() {
 export default function App() {
   const auth = useAuthGate()
   // URL に ?admin=1 が含まれていれば管理者モード(LocalStorage に保存)
-  if (typeof window !== 'undefined') {
+  if (!NO_INTERNAL && typeof window !== 'undefined') {
     const sp = new URLSearchParams(window.location.search)
     if (sp.get('admin') === '1') localStorage.setItem('uribo_admin', '1')
     if (sp.get('admin') === '0') localStorage.removeItem('uribo_admin')
   }
-  const isAdmin = typeof window !== 'undefined' && localStorage.getItem('uribo_admin') === '1'
-  const navItems = isAdmin ? [...NAV, ...ADMIN_NAV] : NAV
+  const isAdmin = !NO_INTERNAL && typeof window !== 'undefined' && localStorage.getItem('uribo_admin') === '1'
+  const navItems = (isAdmin && !IS_DEMO ? [...NAV, ...ADMIN_NAV] : NAV).filter(n => !IS_DEMO || !DEMO_HIDDEN.has(n.to))
+  const Router = IS_DEMO ? HashRouter : BrowserRouter
+  const routerProps = IS_DEMO ? {} : { basename: '/uribo' }
   if (auth !== 'ok') return <AuthMessage state={auth} />
   return (
-    <BrowserRouter basename="/uribo">
+    <Router {...routerProps}>
       <div className="app">
         <header className="topbar">
           <div className="brand">
-            <img src="/uribo/icon-192.png" alt="うりぼー" className="brand-logo" />
+            {!NO_INTERNAL && <img src="/uribo/icon-192.png" alt="うりぼー" className="brand-logo" />}
             <div className="brand-text">
-              <span className="brand-name">うりぼー</span>
-              <span className="brand-sub">BEAUTY · SALES OS</span>
+              <span className="brand-name">{BRAND_NAME}</span>
+              <span className="brand-sub">{BRAND_SUB}</span>
             </div>
           </div>
           <nav className="nav scrollbar-hide">
@@ -138,7 +148,7 @@ export default function App() {
             ))}
           </nav>
           <div className="topbar-right">
-            <span className="pill"><span className="dot" />LIVE · {new Date().toLocaleDateString('ja-JP')}</span>
+            <span className="pill"><span className="dot" />{IS_DEMO ? 'デモ · 保存されません' : `LIVE · ${new Date().toLocaleDateString('ja-JP')}`}</span>
             <button className="print-btn" title="表示中の画面をA4横で印刷" onClick={() => window.print()}>
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="3" y="8" width="10" height="6" rx="1"/><path d="M4 8V3h8v5M4 11h8"/></svg>
               <span>印刷</span>
@@ -153,10 +163,10 @@ export default function App() {
             <Route path="/monthly" element={<MonthlyReport />} />
             <Route path="/entry" element={<DataEntry />} />
             <Route path="/targets" element={<TargetSetting />} />
-            <Route path="/payroll" element={<Payroll />} />
-            <Route path="/grades" element={<GradeTable />} />
+            {Payroll && <Route path="/payroll" element={<Suspense fallback={null}><Payroll /></Suspense>} />}
+            {GradeTable && <Route path="/grades" element={<Suspense fallback={null}><GradeTable /></Suspense>} />}
             <Route path="/report" element={<ReportSet />} />
-            <Route path="/tkc-compare" element={<TkcCompare />} />
+            {TkcCompare && <Route path="/tkc-compare" element={<Suspense fallback={null}><TkcCompare /></Suspense>} />}
           </Routes>
         </main>
         {/* スマホ用ボトムタブ(主要4タブ) */}
@@ -165,7 +175,7 @@ export default function App() {
             { to: '/', label: '年間', icon: <BarIcon /> },
             { to: '/monthly', label: '月次', icon: <CalendarIcon /> },
             { to: '/entry', label: '入力', icon: <PencilIcon /> },
-            { to: '/payroll', label: '給与', icon: <YenIcon /> },
+            IS_DEMO ? { to: '/targets', label: '目標', icon: <YenIcon /> } : { to: '/payroll', label: '給与', icon: <YenIcon /> },
           ].map(n => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'}
               className={({ isActive }) => `bottom-tab${isActive ? ' active' : ''}`}>
@@ -175,6 +185,6 @@ export default function App() {
           ))}
         </nav>
       </div>
-    </BrowserRouter>
+    </Router>
   )
 }

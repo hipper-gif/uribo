@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback, useEffect } from 'react'
+import { STAFF_SOURCE, FIXED_COST_HINT } from '../lib/demo'
 import { useStores, useItemMaster, useMonthlyData, useMonthlyMeta } from '../lib/useBeautyData'
 import { apiGet, apiPost, apiPatch } from '../lib/api'
-import { FISCAL_MONTHS, MONTH_LABELS, TARGET_FIXED_COPY_CATEGORIES, TARGET_VARIABLE_CATEGORIES, currentFiscalYear, formatPercent, formatMan, formatAmount, calcDerivedAmount } from '../lib/types'
+import { FISCAL_MONTHS, MONTH_LABELS, TARGET_FIXED_COPY_CATEGORIES, TARGET_VARIABLE_CATEGORIES, MGMT_FEE_CODE, currentFiscalYear, formatPercent, formatMan, formatAmount, calcDerivedAmount } from '../lib/types'
 import type { BeautyMonthlyData, BeautyMonthlyMeta, DataType } from '../lib/types'
 import { fetchBeautyStaff, type MnemeEmployee } from '../lib/mnemeApi'
 
@@ -115,7 +116,7 @@ export function TargetSetting() {
   const unitPriceItem = useMemo(() => items.find(i => i.item_code === 'unit_price'), [items])
   const discountItem = useMemo(() => items.find(i => i.item_code === 'discount'), [items])
   const cogsItem = useMemo(() => items.find(i => i.item_code === 'cogs'), [items])
-  const twinkleFeeItem = useMemo(() => items.find(i => i.item_code === 'twinkle_fee'), [items])
+  const twinkleFeeItem = useMemo(() => items.find(i => i.item_code === MGMT_FEE_CODE), [items])
 
   function getCellValue(itemId: number, month: number): number {
     const v = editValues[cellKey(itemId, month)]
@@ -467,7 +468,7 @@ export function TargetSetting() {
   }
 
   const variableItems = useMemo(() =>
-    items.filter(i => TARGET_VARIABLE_CATEGORIES.has(i.item_category) && !i.is_calculated && i.item_code !== 'twinkle_fee'),
+    items.filter(i => TARGET_VARIABLE_CATEGORIES.has(i.item_category) && !i.is_calculated && i.item_code !== MGMT_FEE_CODE),
     [items])
 
   async function loadVariableRatios() {
@@ -657,7 +658,7 @@ export function TargetSetting() {
   const HELPERS: { id: HelperId; label: string; sub: string }[] = [
     { id: 'all', label: '★ まとめて設定', sub: '売上→支出 一括' },
     { id: 'sales', label: '① 売上配分', sub: '年額→月次展開' },
-    { id: 'labor', label: '② 人件費', sub: 'Mneme連携' },
+    { id: 'labor', label: '② 人件費', sub: `${STAFF_SOURCE}連携` },
     { id: 'fixed', label: '③ 固定費', sub: '前年実績コピー' },
     { id: 'variable', label: '④ 変動費', sub: '比率調整' },
   ]
@@ -901,13 +902,13 @@ export function TargetSetting() {
             {helperOpen === 'labor' && (
               <div className="helper-body" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
                 {loadingStaff ? (
-                  <div style={{ fontSize: 12, color: 'var(--ink-3)', padding: '8px 0' }}>Mnemeからスタッフ読込中…</div>
+                  <div style={{ fontSize: 12, color: 'var(--ink-3)', padding: '8px 0' }}>{STAFF_SOURCE}からスタッフ読込中…</div>
                 ) : (
                   <>
                     {/* Staff list */}
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                        <span className="helper-label">スタッフ一覧（Mnemeから取得）</span>
+                        <span className="helper-label">スタッフ一覧（{STAFF_SOURCE}から取得）</span>
                         <button className="btn" style={{ fontSize: 11, padding: '2px 8px' }}
                           onClick={() => { setStaffLoaded(false); setMnemeStaff([]); setStoreMap([]) }}>
                           再読込
@@ -915,7 +916,7 @@ export function TargetSetting() {
                       </div>
                       {staffForCurrentStore.length === 0 ? (
                         <div style={{ fontSize: 12, color: 'var(--ink-3)', padding: '8px 0' }}>
-                          美容部門のスタッフがMnemeに未登録です。先にMnemeにスタッフを追加してください。
+                          美容部門のスタッフが{STAFF_SOURCE}に未登録です。先に{STAFF_SOURCE}にスタッフを追加してください。
                         </div>
                       ) : (
                         <table className="staff-table">
@@ -1052,7 +1053,7 @@ export function TargetSetting() {
               <div className="helper-body">
                 <div style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.6 }}>
                   {fiscalYear - 1}年度の実績から固定費をそのままコピーします。<br />
-                  <span style={{ color: 'var(--ink-4)', fontSize: 11.5 }}>対象: 家賃・商店街費・HPB・加盟費・水道等の固定費科目</span>
+                  <span style={{ color: 'var(--ink-4)', fontSize: 11.5 }}>{FIXED_COST_HINT}</span>
                 </div>
                 <button className="btn btn-primary" onClick={applyFixedCosts} disabled={loadingPrev}>
                   {loadingPrev ? '読込中...' : `${fiscalYear - 1}年度実績からコピー`}

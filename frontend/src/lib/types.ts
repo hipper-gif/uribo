@@ -44,7 +44,8 @@ export interface BeautyMonthlyMeta {
 export const EXPENSE_CATEGORIES: ItemCategory[] = [
   '変動費', '人件費', '法定費用', '税金', '契約固定費', 'インフラ', 'サブスク', 'スポット費用', '管理費', 'その他'
 ]
-export const MGMT_FEE_CODE = 'twinkle_fee'
+// デモ版では屋号を含まないコードにする（Node の CLI からも読むので ?. を付ける）
+export const MGMT_FEE_CODE = import.meta.env?.VITE_DEMO === '1' ? 'mgmt_fee' : 'twinkle_fee'
 
 /** 税抜入力する item(DB保存時に×1.10して税込で保存)。受領レシートが税抜なケース。 */
 export const TAX_EXCLUSIVE_INPUT_CODES = new Set<string>(['cogs', 'supplies'])

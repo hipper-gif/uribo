@@ -1,9 +1,11 @@
-import { useState, useMemo, useCallback, useEffect } from 'react'
+import { useState, useMemo, useCallback, useEffect, lazy, Suspense } from 'react'
+import { IS_DEMO } from '../lib/demo'
 import { useStores, useItemMaster } from '../lib/useBeautyData'
 import { apiGet, apiPost, apiPatch } from '../lib/api'
 import { FISCAL_MONTHS, MONTH_LABELS, EXPENSE_CATEGORIES, MGMT_FEE_CODE, TAX_EXCLUSIVE_INPUT_CODES, COPY_PREV_CATEGORIES, currentFiscalYear, formatAmount, formatPercent, formatMan, calcDerivedAmount } from '../lib/types'
 import type { DataType, BeautyMonthlyData, BeautyItemMaster } from '../lib/types'
-import { TkcImport } from './TkcImport'
+// デモ版の束に入れない（社内の仕訳の決まりを含む）。判定は inline で書く＝ビルド時に枝ごと消える
+const TkcImport = import.meta.env.VITE_DEMO === '1' ? null : lazy(() => import('./TkcImport').then(m => ({ default: m.TkcImport })))
 
 type FormValues = Record<number, string>
 
@@ -216,10 +218,10 @@ export function DataEntry() {
           <div className="page-subtitle">{fiscalYear}年度 · {MONTH_LABELS[month]}のデータを入力</div>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button className="btn btn-ghost" onClick={() => setShowTkcImport(true)} title="TKC仕訳帳CSVから一括取込">
+{!IS_DEMO && (<button className="btn btn-ghost" onClick={() => setShowTkcImport(true)} title="TKC仕訳帳CSVから一括取込">
             <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M8 1v9M4 6l4 4 4-4M2 13h12"/></svg>
             TKC取込
-          </button>
+          </button>)}
           <div className="seg" role="tablist">
             {(['実績', '目標', '見通し'] as DataType[]).map(dt => (
               <button key={dt} className="seg-btn" aria-pressed={dataType === dt} onClick={() => setDataType(dt)}>
@@ -440,7 +442,7 @@ export function DataEntry() {
       </div>
 
       {/* TKC取込モーダル */}
-      {showTkcImport && (
+      {showTkcImport && TkcImport && (
         <div className="modal-overlay" onClick={() => setShowTkcImport(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
@@ -450,13 +452,15 @@ export function DataEntry() {
               </button>
             </div>
             <div className="modal-body">
-              <TkcImport
+              <Suspense fallback={null}>
+                <TkcImport
                 embedded
                 initialFiscalYear={fiscalYear}
                 initialMonth={month}
                 initialDataType={dataType}
                 onComplete={async () => { await loadData() }}
               />
+              </Suspense>
             </div>
           </div>
         </div>

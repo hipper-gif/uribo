@@ -1,4 +1,5 @@
 import { useState, useMemo, Fragment } from 'react'
+import { MGMT_FEE_LABEL } from '../lib/demo'
 import { useStores, useItemMaster, useMonthlyData } from '../lib/useBeautyData'
 import { FISCAL_MONTHS, MONTH_LABELS, EXPENSE_CATEGORIES, MGMT_FEE_CODE, currentFiscalYear, formatAmount, formatPercent, formatMan } from '../lib/types'
 import type { DataType } from '../lib/types'
@@ -446,7 +447,7 @@ export function AnnualView() {
                   {/* Management fee (Twinkle代) */}
                   {totalMgmtFee > 0 && (
                     <tr className="mgmt-fee-row">
-                      <td className="col-label" style={{ paddingLeft: 24, color: 'var(--ink-3)' }}>Twinkle代</td>
+                      <td className="col-label" style={{ paddingLeft: 24, color: 'var(--ink-3)' }}>{MGMT_FEE_LABEL}</td>
                       {FISCAL_MONTHS.map(m => {
                         const f = getMgmtFee(m)
                         return <td key={m} className="num" style={{ color: 'var(--ink-3)' }}>{f ? formatMan(f) : '—'}</td>

@@ -1,3 +1,5 @@
+import { IS_DEMO, demoGet, demoPost, demoPatch } from './demo'
+
 const API_URL = import.meta.env.VITE_API_URL
 
 // 認証は Nicolio セッション Cookie（credentials: 'include'）のみ。
@@ -14,6 +16,7 @@ function headers(json = false): HeadersInit {
 export interface ApiResult<T> { data: T | null; error: { message: string } | null }
 
 export async function apiGet<T = unknown>(table: string, params?: Record<string, string>): Promise<ApiResult<T>> {
+  if (IS_DEMO) return demoGet<T>(table, params)
   const url = new URL(`${API_URL}/${table}`)
   if (params) for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
   try {
@@ -24,6 +27,7 @@ export async function apiGet<T = unknown>(table: string, params?: Record<string,
 }
 
 export async function apiPost<T = unknown>(table: string, body: Record<string, unknown>): Promise<ApiResult<T>> {
+  if (IS_DEMO) return demoPost<T>(table, body)
   try {
     const res = await fetch(`${API_URL}/${table}`, { method: 'POST', headers: headers(true), credentials: 'include', body: JSON.stringify(body) })
     if (!res.ok) { const data = await res.json().catch(() => ({})); return { data: null, error: { message: data.error ?? `HTTP ${res.status}` } } }
@@ -32,6 +36,7 @@ export async function apiPost<T = unknown>(table: string, body: Record<string, u
 }
 
 export async function apiPatch<T = unknown>(table: string, filters: Record<string, string>, body: Record<string, unknown>): Promise<ApiResult<T>> {
+  if (IS_DEMO) return demoPatch<T>(table, filters, body)
   const url = new URL(`${API_URL}/${table}`)
   for (const [k, v] of Object.entries(filters)) url.searchParams.set(k, v)
   try {

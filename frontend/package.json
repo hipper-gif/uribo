@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "tkc-import": "node scripts/tkc-import.mjs"
+    "tkc-import": "node scripts/tkc-import.mjs",
+    "build:demo": "tsc -b && vite build --mode demo && node scripts/check-demo.mjs",
+    "check:demo": "node scripts/check-demo.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.8.0",

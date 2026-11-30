@@ -13,10 +13,11 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { apiGet } from '../lib/api'
+import { REPORT_STORES, REPORT_ALL_LABEL, REPORT_HEAD } from '../lib/demo'
 import { FISCAL_MONTHS, MONTH_LABELS, currentFiscalYear } from '../lib/types'
 
 const DEP = 6.4e4
-const STORES = [{ id: 1, name: '寝屋川店' }, { id: 2, name: '守口店' }] as const
+const STORES = REPORT_STORES
 const EXCL = new Set(['sales', 'customers', 'unit_price', 'withholding_tax', 'vat_purchase', 'net_payable_tax', 'other_expense',
   'total_expense', 'net_profit', 'profit_rate', 'health_ins_total', 'depreciation'])
 const PAY = ['cash_', 'card_', 'ic_', 'gift_', 'point_', 'other_payment']
@@ -127,7 +128,7 @@ export function ReportSet() {
   const [showFc, setShowFc] = useState(q.get('fc') === '1')
   useEffect(() => {
     const sp = new URLSearchParams({ fy: String(fy), mode, ...(mode === 'month' ? { m: String(month) } : { half: String(half) }), ver, ...(showFc ? { fc: '1' } : {}) })
-    window.history.replaceState(null, '', `${window.location.pathname}?${sp}`)
+    window.history.replaceState(null, '', `${window.location.pathname}?${sp}${window.location.hash}`)
   }, [fy, mode, month, half, ver, showFc])
   const [data, setData] = useState<Record<number, StoreData> | null>(null)
   const [catOf, setCatOf] = useState<Record<string, string>>({})
@@ -181,7 +182,7 @@ export function ReportSet() {
 
   if (loading || !data || !table) return <div style={{ padding: 48, textAlign: 'center', color: 'var(--ink-3)' }}>読み込み中…</div>
 
-  const sheets: { key: string; name: string }[] = [{ key: 'all', name: '部門計（寝屋川＋守口）' }, ...STORES.map(s => ({ key: String(s.id), name: s.name }))]
+  const sheets: { key: string; name: string }[] = [{ key: 'all', name: REPORT_ALL_LABEL }, ...STORES.map(s => ({ key: String(s.id), name: s.name }))]
 
   return (
     <div className="rp">
@@ -225,7 +226,7 @@ export function ReportSet() {
       {/* 1枚目: 表紙 */}
       <section className="rp-sheet">
         <div className="rp-sheet-h">
-          <h2>美容部 {title}</h2>
+          <h2>{REPORT_HEAD} {title}</h2>
           <div className="rp-sub">FY{fy}（{fy}年4月〜{fy + 1}年3月）・単位 万円・計画は「{verLabel}」</div>
         </div>
         <Cover sheets={sheets} cur={mode === 'month' ? [month] : periodMonths} ytd={mode === 'month' ? periodMonths : null}

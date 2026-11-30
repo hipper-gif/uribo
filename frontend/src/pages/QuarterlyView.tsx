@@ -1,4 +1,5 @@
 import { useState, useMemo, Fragment } from 'react'
+import { MGMT_FEE_LABEL } from '../lib/demo'
 import { useStores, useItemMaster, useMonthlyData } from '../lib/useBeautyData'
 import { MONTH_LABELS, EXPENSE_CATEGORIES, MGMT_FEE_CODE, currentFiscalYear, formatPercent, formatMan, formatAmount } from '../lib/types'
 
@@ -312,7 +313,7 @@ export function QuarterlyView() {
                     {qActualMgmt > 0 && (
                       <>
                         <tr className="mgmt-fee-row">
-                          <td className="col-label" style={{ paddingLeft: 24, color: 'var(--ink-3)' }}>Twinkle代</td>
+                          <td className="col-label" style={{ paddingLeft: 24, color: 'var(--ink-3)' }}>{MGMT_FEE_LABEL}</td>
                           {q.months.map(m => {
                             const f = mgmtFeeItem ? getA(mgmtFeeItem.id, m) : 0
                             return (
