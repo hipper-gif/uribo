@@ -3,6 +3,7 @@
  * 全角の数字・カンマ・空白は受けて、半角の数字に直して親へ渡す（親が持つ値は桁区切りなしの文字列）。
  */
 import { useState, type InputHTMLAttributes } from 'react'
+import { flushSync } from 'react-dom'
 
 /** 入力された文字を、計算に使える半角の数字の文字列に直す */
 export function toRawNumber(s: string): string {
@@ -34,8 +35,8 @@ export function NumInput({ value, onChange, onFocus, onBlur, ...rest }: Props) {
       onFocus={e => {
         // 桁区切りを外すと選択が外れるので、入れ直す（そのまま打てば置き換わる）
         const el = e.currentTarget
-        setDraft(value == null || value === '' ? '' : String(Number(value)))
-        requestAnimationFrame(() => { if (document.activeElement === el) el.select() })
+        flushSync(() => setDraft(value == null || value === '' ? '' : String(Number(value))))
+        el.select()
         onFocus?.(e)
       }}
       onChange={e => { setDraft(e.target.value); onChange(toRawNumber(e.target.value)) }}
