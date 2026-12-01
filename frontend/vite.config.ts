@@ -27,6 +27,9 @@ export default defineConfig(({ mode }) => {
     base: demo ? './' : '/uribo/',
     // デモ版は public/（index.php＝Nicolio のログイン関所・うりぼーのアイコン）を持ち出さない
     publicDir: demo ? false : 'public',
-    build: { outDir: demo ? 'dist-demo' : 'dist' },
+    // デモ版は分けた束のファイル名に社内の名前（元のファイル名）が出ないよう、番号だけにする
+    build: demo
+      ? { outDir: 'dist-demo', rolldownOptions: { output: { chunkFileNames: 'assets/c-[hash].js' } } }
+      : { outDir: 'dist' },
   }
 })

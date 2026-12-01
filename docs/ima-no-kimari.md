@@ -10,7 +10,8 @@
 - 本番＝`https://twinklemark.xsrv.jp/uribo/`。置き場＝`~/twinklemark.xsrv.jp/public_html/uribo/`。画面は React（Vite でビルド）、読み書きは Nicolio の共通 API（`nicolio-api/api.php`）、表は Nicolio と共有の DB `twinklemark_nicolio` の `beauty_*`〔`lib/api.ts`・ADR-0001 D3・D11〕
 - 画面は8つ＝年間・四半期・月次・入力・目標・給与・等級・報告。ほかに管理者だけの「TKC比較」（URL に `?admin=1` を付けるとナビに出る＝ブラウザに覚えさせるだけで、権限の確かめではない）。TKC 取込は「入力」画面のボタンから開く〔`App.tsx` NAV・ADMIN_NAV、`DataEntry.tsx`〕
 - 店は3つ＝寝屋川（id=1）・守口（id=2）・紬（id=3、閉店・`is_active=0`）〔本番 `beauty_stores`・facts F1〕
-- 社外に見せるデモ版のビルドがある（`npm run build:demo`→`frontend/dist-demo/`。架空の数字・ログインなし・給与／等級／TKC比較／TKC取込は束に入れない）。公開はしていない〔`App.tsx` NO_INTERNAL・`lib/demo.ts`・`scripts/check-demo.mjs`〕
+- 社外に見せるデモ版がある（`npm run build:demo`→`frontend/dist-demo/`。架空の数字・ログインなし。等級／TKC比較／TKC取込は束に入れない。給与は架空の見本の画面 `DemoPayroll.tsx`、月次入力には予約システムからの取り込みの見本 `DemoReserveImport.tsx` が入る＝どちらもデモ版の束だけ）。公開先＝`https://astellab.com/preview/salon-demo/`（2026-12-01）〔`App.tsx` NO_INTERNAL・`lib/demo.ts`・`scripts/check-demo.mjs`〕
+- 給与の合計と歩合の式は `frontend/src/lib/payrollCalc.ts` の1か所（本番の給与の画面とデモ版が呼ぶ）
 
 ## ログインとだれが開けるか
 

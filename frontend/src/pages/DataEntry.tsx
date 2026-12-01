@@ -6,6 +6,8 @@ import { FISCAL_MONTHS, MONTH_LABELS, EXPENSE_CATEGORIES, MGMT_FEE_CODE, TAX_EXC
 import type { DataType, BeautyMonthlyData, BeautyItemMaster } from '../lib/types'
 // デモ版の束に入れない（社内の仕訳の決まりを含む）。判定は inline で書く＝ビルド時に枝ごと消える
 const TkcImport = import.meta.env.VITE_DEMO === '1' ? null : lazy(() => import('./TkcImport').then(m => ({ default: m.TkcImport })))
+// デモ版の束にだけ入れる（予約システムからの取り込みの見本）
+const ReserveImport = import.meta.env.VITE_DEMO === '1' ? lazy(() => import('./DemoReserveImport')) : null
 
 type FormValues = Record<number, string>
 
@@ -263,6 +265,13 @@ export function DataEntry() {
                   <span className="chip" style={{ marginLeft: 8, fontSize: 10, fontWeight: 500 }}>税込入力</span>
                 </div>
               </div>
+              {ReserveImport && dataType === '実績' && (
+                <Suspense fallback={<div className="imp-row" />}>
+                  <ReserveImport storeId={storeId} fiscalYear={fiscalYear} month={month}
+                    salesItemId={salesItem?.id} customersItemId={customersItem?.id}
+                    values={values} onFill={v => setValues(prev => ({ ...prev, ...v }))} />
+                </Suspense>
+              )}
               <div>
                 {topItems.map((item, i) => {
                   // customers は item_master 上 is_calculated=1 だが、サロンボード自動取込

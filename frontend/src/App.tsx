@@ -8,7 +8,10 @@ import { DataEntry } from './pages/DataEntry'
 import { TargetSetting } from './pages/TargetSetting'
 // デモ版の束に入れない画面（判定は inline で書く＝ビルド時に枝ごと消える）
 const NO_INTERNAL = import.meta.env.VITE_DEMO === '1'
-const Payroll = NO_INTERNAL ? null : lazy(() => import('./pages/Payroll').then(m => ({ default: m.Payroll })))
+// 給与: デモ版は架空の数字の見本（DemoPayroll）、本番は Payroll
+const Payroll = NO_INTERNAL
+  ? lazy(() => import('./pages/DemoPayroll'))
+  : lazy(() => import('./pages/Payroll').then(m => ({ default: m.Payroll })))
 const TkcCompare = NO_INTERNAL ? null : lazy(() => import('./pages/TkcCompare').then(m => ({ default: m.TkcCompare })))
 const GradeTable = NO_INTERNAL ? null : lazy(() => import('./pages/GradeTable'))
 import { ReportSet } from './pages/ReportSet'
@@ -43,8 +46,8 @@ const NAV = [
   { to: '/report', label: '報告', idx: '08' },
 ]
 
-// デモ版に出さない画面（社内の従業員台帳・等級表・税理士の仕訳に依存するもの）
-const DEMO_HIDDEN = new Set(['/payroll', '/grades', '/tkc-compare'])
+// デモ版に出さない画面（社内の等級表・税理士の仕訳に依存するもの）。給与は架空の数字の見本を出す
+const DEMO_HIDDEN = new Set(['/grades', '/tkc-compare'])
 
 // 管理者専用ナビ(?admin=1 で表示)
 const ADMIN_NAV = [
@@ -129,7 +132,7 @@ export default function App() {
   if (auth !== 'ok') return <AuthMessage state={auth} />
   return (
     <Router {...routerProps}>
-      <div className="app">
+      <div className={IS_DEMO ? 'app is-demo' : 'app'}>
         <header className="topbar">
           <div className="brand">
             {!NO_INTERNAL && <img src="/uribo/icon-192.png" alt="うりぼー" className="brand-logo" />}
@@ -175,7 +178,7 @@ export default function App() {
             { to: '/', label: '年間', icon: <BarIcon /> },
             { to: '/monthly', label: '月次', icon: <CalendarIcon /> },
             { to: '/entry', label: '入力', icon: <PencilIcon /> },
-            IS_DEMO ? { to: '/targets', label: '目標', icon: <YenIcon /> } : { to: '/payroll', label: '給与', icon: <YenIcon /> },
+            { to: '/payroll', label: '給与', icon: <YenIcon /> },
           ].map(n => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'}
               className={({ isActive }) => `bottom-tab${isActive ? ' active' : ''}`}>

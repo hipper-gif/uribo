@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { apiGet, apiPatch, apiPost } from '../lib/api'
 import { fetchBeautyStaff, type MnemeEmployee } from '../lib/mnemeApi'
+import { commissionFor, calcTotal } from '../lib/payrollCalc'
 import './Payroll.css'
 
 interface PayrollRow {
@@ -72,35 +73,12 @@ function fmtYen(n: number | string | null | undefined): string {
   return '¥' + Number(num).toLocaleString()
 }
 
-function calcTotal(r: Partial<PayrollRow>): number {
-  return (
-    (Number(r.base_salary) || 0) +
-    (Number(r.commission_amount) || 0) +
-    (Number(r.nomination_allowance) || 0) +
-    (Number(r.holiday_work_allowance) || 0) +
-    (Number(r.position_allowance) || 0) +
-    (Number(r.transit_amount) || 0)
-  )
-}
-
 interface CommissionRow {
   id: number
   sales_threshold: number
   commission_amount: number
   effective_from: string
   effective_to: string | null
-}
-
-function commissionFor(sales: number, table: CommissionRow[]): number {
-  // sales_threshold <= sales の中で最大の commission_amount (階段関数)
-  let best = 0
-  for (const r of table) {
-    if (sales >= Number(r.sales_threshold)) {
-      const amt = Number(r.commission_amount)
-      if (amt > best) best = amt
-    }
-  }
-  return best
 }
 
 export function Payroll() {

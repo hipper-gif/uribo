@@ -8,6 +8,7 @@
  */
 import type { ApiResult } from './api'
 import { calcDerivedAmount } from './types'
+import { commissionFor, calcTotal } from './payrollCalc'
 
 export const IS_DEMO = import.meta.env.VITE_DEMO === '1'
 
@@ -202,7 +203,77 @@ function seed(): Record<string, Row[]> {
     beauty_monthly_data: monthly,
     beauty_monthly_meta: meta,
     beauty_staff_store_map: STAFF_MAP.map(r => ({ ...r })),
+    beauty_commission_table: COMMISSION.map(r => ({ ...r })),
+    beauty_payroll_monthly: payrollRows(),
   }
+}
+
+// ---------- 給与（デモ版の画面 DemoPayroll.tsx が読む。単価・歩合の段は架空） ----------
+
+/** 1件あたりの手当（架空の値。本番の値とは別） */
+export const PAY_RULES = { nomination: 300, holiday: 1000, manager: 15000 } as const
+
+const COMMISSION = [
+  [500_000, 5_000], [600_000, 10_000], [700_000, 20_000], [800_000, 30_000], [900_000, 45_000], [1_000_000, 60_000],
+].map(([sales_threshold, commission_amount], i) => ({ id: i + 1, sales_threshold, commission_amount, effective_from: '2020-04-01', effective_to: null }))
+
+// 店の売上を、スタッフに分ける割合
+const SHARE: Record<number, number[]> = { 1: [0.36, 0.30, 0.24, 0.10], 2: [0.48, 0.37, 0.15] }
+
+/** 先月までの12か月ぶん。先月だけ草稿、それより前は確定済 */
+function payrollRows(): Row[] {
+  const rows: Row[] = []
+  const now = new Date()
+  let id = 1
+  for (let back = 1; back <= 12; back++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - back, 1)
+    const year = d.getFullYear(), month = d.getMonth() + 1
+    const fy = month >= 4 ? year : year - 1
+    for (const store of [1, 2]) {
+      const storeSales = monthValues(store, fy, month, '実績').sales
+      STAFF_MAP.filter(m => m.store_id === store).forEach((m, i) => {
+        const s = STAFF.find(x => x.id === m.mneme_employee_id)!
+        const r = rng(Number(s.id) * 977 + year * 13 + month)
+        const monthly = s.salary_type === '月給'
+        const sales = round(storeSales * SHARE[store][i] * (1 + (r() - 0.5) * 0.12))
+        const nom = Math.round((sales / PROFILE[store].unit) * (0.25 + r() * 0.2))
+        const hol = monthly && r() < 0.3 ? 1 : 0
+        const parts = {
+          base_salary: monthly ? Number(s.base_salary) : 0,
+          commission_amount: commissionFor(sales, COMMISSION),
+          nomination_allowance: nom * PAY_RULES.nomination,
+          holiday_work_allowance: hol * PAY_RULES.holiday,
+          position_allowance: s.job_title === '店長' ? PAY_RULES.manager : 0,
+          transit_amount: monthly ? 6200 : 3100,
+        }
+        rows.push({
+          id: id++, employee_id: s.id, store_id: store, year, month,
+          sales_total: sales, nomination_count_actual: nom, holiday_work_count: hol,
+          ...parts, total_amount: calcTotal(parts),
+          status: back === 1 ? 'draft' : 'confirmed', notes: null,
+        })
+      })
+    }
+  }
+  return rows
+}
+
+// ---------- 予約システムからの取り込み（デモ版の画面 DemoReserveImport.tsx が読む） ----------
+
+/**
+ * 予約システムにある売上と客数（架空）。まだ始まっていない月は null。
+ * 今月だけ入力欄より少し多い数字を返す（取り込むと入力欄が変わるのを見せるため）
+ */
+export function demoReserveFetch(store: number, fy: number, month: number): { sales: number; customers: number } | null {
+  if (!PROFILE[store]) return null
+  const { fy: curFy, idx } = lastActual()
+  const i = FISCAL_MONTHS.indexOf(month)
+  if (i < 0 || fy > curFy || (fy === curFy && i > idx)) return null
+  const v = monthValues(store, fy, month, '実績')
+  const isCurrent = fy === curFy && i === idx
+  return isCurrent
+    ? { sales: round(v.sales * 1.024, 1000), customers: v.customers + 9 }
+    : { sales: v.sales, customers: v.customers }
 }
 
 let db: Record<string, Row[]> | null = null
