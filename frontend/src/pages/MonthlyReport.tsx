@@ -90,7 +90,6 @@ export function MonthlyReport() {
       <div className="page-head">
         <div>
           <div className="page-title-row">
-            <span className="page-index">— 03 / MONTHLY</span>
             <h1 className="page-title">{MONTH_LABELS[month]}の成績</h1>
           </div>
           <div className="page-subtitle">{fiscalYear}年度 · {store?.name ?? ''}</div>
@@ -233,7 +232,7 @@ export function MonthlyReport() {
           <div className="split desktop-month-table">
             <div className="card" style={{ padding: 0 }}>
               <div className="card-head">
-                <div className="card-title"><span className="index">DETAIL</span>{MONTH_LABELS[month]}の科目一覧</div>
+                <div className="card-title">{MONTH_LABELS[month]}の科目一覧</div>
                 <span className="smallcaps">目標 · 実績 · 前月比</span>
               </div>
               <div className="table-scroll">
@@ -379,7 +378,7 @@ export function MonthlyReport() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div className="card">
                 <div className="card-head">
-                  <div className="card-title"><span className="index">SNAPSHOT</span>サマリー</div>
+                  <div className="card-title">サマリー</div>
                   <span className="chip accent">{MONTH_LABELS[month]}</span>
                 </div>
                 <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>

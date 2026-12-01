@@ -90,7 +90,6 @@ export function QuarterlyView() {
       <div className="page-head">
         <div>
           <div className="page-title-row">
-            <span className="page-index">— 02 / QUARTERLY</span>
             <h1 className="page-title">四半期成績</h1>
           </div>
           <div className="page-subtitle">{fiscalYear}年度 · 目標と実績の対比</div>
@@ -168,7 +167,7 @@ export function QuarterlyView() {
           <div className="split">
             <div className="card" style={{ padding: 0 }}>
               <div className="card-head">
-                <div className="card-title"><span className="index">TABLE</span>月次 × 科目</div>
+                <div className="card-title">月次 × 科目</div>
                 <span className="smallcaps">単位: 円</span>
               </div>
               <div className="table-scroll">
@@ -356,7 +355,7 @@ export function QuarterlyView() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div className="card">
-                <div className="card-head"><div className="card-title"><span className="index">BREAKDOWN</span>費用構成</div></div>
+                <div className="card-head"><div className="card-title">費用構成</div></div>
                 <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {EXPENSE_CATEGORIES.filter(c => (expenseGroups[c] ?? []).some(it => it.item_code !== MGMT_FEE_CODE)).map(cat => {
                     const v = qSumCat(cat, aLookup)

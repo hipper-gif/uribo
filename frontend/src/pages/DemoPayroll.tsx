@@ -123,7 +123,6 @@ export default function DemoPayroll() {
       <div className="page-head">
         <div>
           <div className="page-title-row">
-            <span className="page-index">— 06 / PAYROLL</span>
             <h1 className="page-title">給与計算</h1>
           </div>
           <div className="page-subtitle">{ym.y}年{ym.m}月分 · 売上から歩合と手当を出して、スタッフごとの支給額をまとめる</div>
@@ -228,7 +227,7 @@ export default function DemoPayroll() {
 
           <div className="card" style={{ marginTop: 14 }}>
             <div className="card-head">
-              <div className="card-title"><span className="index">RULE</span>この見本で使っている決まり</div>
+              <div className="card-title">この見本で使っている決まり</div>
             </div>
             <div className="pay-rules">
               <div>

@@ -675,7 +675,6 @@ export function TargetSetting() {
       <div className="page-head">
         <div>
           <div className="page-title-row">
-            <span className="page-index">— 05 / TARGETS</span>
             <h1 className="page-title">目標・見通し設定</h1>
           </div>
           <div className="page-subtitle">{fiscalYear}年度 · {dataType}値を編集</div>
@@ -700,7 +699,6 @@ export function TargetSetting() {
             <button key={dt} className="seg-btn" aria-pressed={dataType === dt}
               onClick={() => { setDataType(dt); setChangedCells(new Set()); setChangedMeta(new Set()); setSaveMessage(null) }}>
               <span>{dt}</span>
-              <span className="sub">{dt === '目標' ? 'TARGET' : 'FORECAST'}</span>
             </button>
           ))}
         </div>
@@ -742,7 +740,7 @@ export function TargetSetting() {
           {/* STAFF & NOTES — 月別 想定人員と備考（売上目標を設計するベース） */}
           {storeId !== 0 && <div className="card" style={{ padding: 0, marginBottom: 12 }}>
             <div className="card-head">
-              <div className="card-title"><span className="index">STAFF</span>月別 想定人員 / 備考</div>
+              <div className="card-title">月別 想定人員 / 備考</div>
               <span className="smallcaps">{dataType} · 正社員/パート人数と予測根拠</span>
             </div>
             <div className="table-scroll">
@@ -1128,7 +1126,7 @@ export function TargetSetting() {
           {/* Table */}
           <div className="card" style={{ padding: 0 }}>
             <div className="card-head">
-              <div className="card-title"><span className="index">GRID</span>{storeId === 0 ? `${dataType} · 全店舗合計` : `${dataType}入力 · 全科目 × 全月`}</div>
+              <div className="card-title">{storeId === 0 ? `${dataType} · 全店舗合計` : `${dataType}入力 · 全科目 × 全月`}</div>
               <span className="smallcaps">{storeId === 0 ? '閲覧専用' : '単位: 円 · TABでセル移動'}</span>
             </div>
             <div className="table-scroll">

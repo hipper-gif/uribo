@@ -188,7 +188,7 @@ export function ReportSet() {
     <div className="rp">
       <div className="page-head no-print">
         <div>
-          <div className="page-title-row"><span className="page-index">— 08 / REPORT</span><h1 className="page-title">報告セット</h1></div>
+          <div className="page-title-row"><h1 className="page-title">報告セット</h1></div>
           <div className="page-subtitle">会議で配る数枚をまとめて印刷します。条件を選んで「印刷」を押してください（A4横）。</div>
         </div>
         <button className="rp-print" onClick={() => window.print()}>この内容で印刷</button>

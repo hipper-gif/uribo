@@ -14,7 +14,7 @@ export const IS_DEMO = import.meta.env.VITE_DEMO === '1'
 
 /** 画面に出す名前（本番は従来どおり） */
 export const BRAND_NAME = IS_DEMO ? '売上管理デモ' : 'うりぼー'
-export const BRAND_SUB = IS_DEMO ? 'DEMO · 数字は架空です' : 'BEAUTY · SALES OS'
+export const BRAND_SUB = IS_DEMO ? '数字は架空です' : '売上・経費・給与'
 export const PRINT_TITLE = IS_DEMO ? '売上管理デモ（数字は架空）' : 'うりぼー（美容部 売上管理）'
 /** 管理費（types.ts の MGMT_FEE_CODE）の行の見出し */
 export const MGMT_FEE_LABEL = IS_DEMO ? '本部管理費' : 'Twinkle代'

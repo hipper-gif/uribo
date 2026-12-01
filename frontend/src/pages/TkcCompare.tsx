@@ -244,17 +244,16 @@ export function TkcCompare() {
       <div className="page-head">
         <div>
           <div className="page-title-row">
-            <span className="page-index">— ADMIN / TKC</span>
             <h1 className="page-title">TKC比較</h1>
           </div>
           <div className="page-subtitle">管理者専用 · TKC勘定科目残高推移表とうりぼーDBの差額確認</div>
         </div>
         <div className="seg" role="tablist" title="税抜は売上=(税込売上−割引)/1.10、課税経費=÷1.10で表示">
           <button className="seg-btn" aria-pressed={taxMode === 'inclusive'} onClick={() => setTaxMode('inclusive')}>
-            <span>税込</span><span className="sub">INCL</span>
+            <span>税込</span>
           </button>
           <button className="seg-btn" aria-pressed={taxMode === 'exclusive'} onClick={() => setTaxMode('exclusive')}>
-            <span>税抜</span><span className="sub">EXCL</span>
+            <span>税抜</span>
           </button>
         </div>
       </div>
@@ -322,7 +321,7 @@ export function TkcCompare() {
           {reconResults.length > 0 && (
             <div className="card" style={{ marginBottom: 12, ...(reconFlagged.length ? { borderColor: 'var(--negative)' } : {}) }}>
               <div className="card-head">
-                <div className="card-title"><span className="index">CHECK</span>残差突合（正しさ検証）</div>
+                <div className="card-title">残差突合（正しさ検証）</div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <select className="select" value={reconMonth} onChange={e => setReconMonth(Number(e.target.value))}>
                     {availableMonths.map(m => <option key={m} value={m}>{MONTH_LABELS[m]}</option>)}
@@ -376,7 +375,7 @@ export function TkcCompare() {
           {/* 比較テーブル */}
           <div className="card">
             <div className="card-head">
-              <div className="card-title"><span className="index">DIFF</span>科目別差額(参考・素の差)</div>
+              <div className="card-title">科目別差額(参考・素の差)</div>
               <span className="smallcaps">{fiscalYear}年度 · 全店舗合計 · {taxMode === 'exclusive' ? '税抜換算' : '税込'}</span>
             </div>
             <table className="comparison-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>

@@ -245,7 +245,6 @@ export function DataEntry() {
       <div className="page-head">
         <div>
           <div className="page-title-row">
-            <span className="page-index">— 04 / ENTRY</span>
             <h1 className="page-title">月次入力</h1>
           </div>
           <div className="page-subtitle">{fiscalYear}年度 · {MONTH_LABELS[month]}のデータを入力</div>
@@ -259,7 +258,6 @@ export function DataEntry() {
             {(['実績', '目標', '見通し'] as DataType[]).map(dt => (
               <button key={dt} className="seg-btn" aria-pressed={dataType === dt} onClick={() => setDataType(dt)}>
                 <span>{dt}</span>
-                <span className="sub">{{ '実績': 'ACTUAL', '目標': 'TARGET', '見通し': 'FORECAST' }[dt]}</span>
               </button>
             ))}
           </div>
@@ -357,7 +355,7 @@ export function DataEntry() {
                     <div className="card-title">
                       <span className="index">{String(idx + 2).padStart(2, '0')}</span>{cat}
                       <span className="chip" style={{ marginLeft: 8, fontSize: 11, fontWeight: 500 }}>
-                        {cat === '変動費' ? '税抜・税込混在(item毎)' : '税込入力'}
+                        {cat === '変動費' ? '科目ごとに税抜・税込' : '税込入力'}
                       </span>
                     </div>
                     <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -415,7 +413,7 @@ export function DataEntry() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, position: 'sticky', top: 76 }}>
             <div className="card">
               <div className="card-head">
-                <div className="card-title"><span className="index">LIVE</span>月次サマリー</div>
+                <div className="card-title">月次サマリー</div>
                 <span className="chip accent">{MONTH_LABELS[month]}</span>
               </div>
               <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>

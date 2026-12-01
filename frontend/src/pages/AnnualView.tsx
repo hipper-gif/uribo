@@ -155,7 +155,6 @@ export function AnnualView() {
       <div className="page-head">
         <div>
           <div className="page-title-row">
-            <span className="page-index">— 01 / ANNUAL</span>
             <h1 className="page-title">年間成績一覧</h1>
           </div>
           <div className="page-subtitle">{fiscalYear}年度 · {storeName} · データ期間 {activeMonths} ヶ月</div>
@@ -166,19 +165,17 @@ export function AnnualView() {
             {(['実績', '目標', '見通し'] as DataType[]).map(dt => (
               <button key={dt} className="seg-btn" aria-pressed={dataType === dt} onClick={() => setDataType(dt)}>
                 <span>{dt}</span>
-                <span className="sub">{{ '実績': 'ACTUAL', '目標': 'TARGET', '見通し': 'FORECAST' }[dt]}</span>
               </button>
             ))}
           </div>
           {/* Compare base seg (only when viewing actuals) */}
           {dataType === '実績' && (
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span className="smallcaps">VS</span>
+              <span className="smallcaps">比べる相手</span>
               <div className="seg" role="tablist">
-                {([{ id: 'target', label: '目標', sub: 'TARGET' }, { id: 'lastyear', label: '昨対', sub: 'YoY' }, { id: 'forecast', label: '見通し', sub: 'FORECAST' }] as const).map(o => (
+                {([{ id: 'target', label: '目標' }, { id: 'lastyear', label: '昨対' }, { id: 'forecast', label: '見通し' }] as const).map(o => (
                   <button key={o.id} className="seg-btn" aria-pressed={compareBase === o.id} onClick={() => setCompareBase(o.id)}>
                     <span>{o.label}</span>
-                    <span className="sub">{o.sub}</span>
                   </button>
                 ))}
               </div>
@@ -247,7 +244,7 @@ export function AnnualView() {
           {/* KPI Grid */}
           <div className="kpi-grid">
             <div className="kpi">
-              <div className="kpi-label">年間売上 · YTD</div>
+              <div className="kpi-label">年間売上（年度累計）</div>
               <div className="kpi-value">{formatMan(totalSales)}<span className="unit">円</span></div>
               <div className="kpi-meta">
                 {dataType === '実績' && compareBase === 'target' && tgtTotalSales > 0 && activeMonths > 0 && (
@@ -260,11 +257,11 @@ export function AnnualView() {
                     {totalSales / cmpTotalSales >= 1 ? '▲' : '▼'} {Math.abs(((totalSales / cmpTotalSales) - 1) * 100).toFixed(1)}%
                   </span>
                 )}
-                <span>{dataType === '実績' ? (compareBase === 'target' ? 'vs 目標ペース' : compareBase === 'lastyear' ? 'vs 昨対' : 'vs 見通し') : ''}</span>
+                <span>{dataType === '実績' ? (compareBase === 'target' ? '目標ペース比' : compareBase === 'lastyear' ? '昨年比' : '見通し比') : ''}</span>
               </div>
             </div>
             <div className="kpi">
-              <div className="kpi-label">支出合計 · YTD</div>
+              <div className="kpi-label">支出合計（年度累計）</div>
               <div className="kpi-value">{formatMan(totalExp)}<span className="unit">円</span></div>
               <div className="kpi-meta">
                 {dataType === '実績' && compareBase === 'target' && tgtTotalExp > 0 && activeMonths > 0 && (
@@ -277,11 +274,11 @@ export function AnnualView() {
                     {totalExp / cmpTotalExp <= 1 ? '▼' : '▲'} {Math.abs(((totalExp / cmpTotalExp) - 1) * 100).toFixed(1)}%
                   </span>
                 )}
-                <span>{dataType === '実績' ? (compareBase === 'target' ? 'vs 目標ペース' : compareBase === 'lastyear' ? 'vs 昨対' : 'vs 見通し') : ''}</span>
+                <span>{dataType === '実績' ? (compareBase === 'target' ? '目標ペース比' : compareBase === 'lastyear' ? '昨年比' : '見通し比') : ''}</span>
               </div>
             </div>
             <div className="kpi">
-              <div className="kpi-label">営業利益 · YTD</div>
+              <div className="kpi-label">営業利益（年度累計）</div>
               <div className="kpi-value">{formatMan(totalOpProfit)}<span className="unit">円</span></div>
               <div className="kpi-meta">
                 <span className={`kpi-delta ${totalOpProfit >= 0 ? 'pos' : 'neg'}`}>
@@ -292,7 +289,7 @@ export function AnnualView() {
               </div>
             </div>
             <div className="kpi">
-              <div className="kpi-label">客数 · YTD</div>
+              <div className="kpi-label">客数（年度累計）</div>
               <div className="kpi-value">{totalCust ? totalCust.toLocaleString() : '—'}<span className="unit">名</span></div>
               <div className="kpi-meta">
                 <span>客単価 {totalCust ? formatAmount(Math.round(totalSales / totalCust)) : '—'}円</span>
@@ -303,7 +300,7 @@ export function AnnualView() {
           {/* Ledger table */}
           <div className="card" style={{ padding: 0 }}>
             <div className="card-head">
-              <div className="card-title"><span className="index">TABLE</span>科目別月次ブレイクダウン</div>
+              <div className="card-title">科目別月次ブレイクダウン</div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 {dataType === '実績' && (
                   <span style={{
@@ -312,7 +309,7 @@ export function AnnualView() {
                     color: hasCmpData ? 'var(--accent-ink)' : 'var(--ink-4)',
                     background: hasCmpData ? 'var(--accent-soft)' : 'transparent'
                   }}>
-                    VS {compareLabel}{!hasCmpData && ' — データなし'}
+                    {compareLabel}との比較{!hasCmpData && ' — データなし'}
                   </span>
                 )}
                 <span className="smallcaps">単位: 円</span>

@@ -242,7 +242,6 @@ export function TkcImport({ initialFiscalYear, initialMonth, initialDataType, on
         <div className="page-head">
           <div>
             <div className="page-title-row">
-              <span className="page-index">— TKC IMPORT</span>
               <h1 className="page-title">TKCインポート</h1>
             </div>
             <div className="page-subtitle">TKC仕訳帳CSVから美容部門(011/012)を抽出してうりぼーに反映</div>
@@ -276,7 +275,7 @@ export function TkcImport({ initialFiscalYear, initialMonth, initialDataType, on
             <div className="card" style={blockingFindings.length ? { borderColor: 'var(--negative)' } : undefined}>
               <div className="card-head">
                 <div className="card-title">
-                  <span className="index">!?</span>ここおかしくない? チェック
+                  ここおかしくない? チェック
                 </div>
                 <span className="chip" style={blockingFindings.length ? { color: 'var(--negative)' } : undefined}>
                   {blockingFindings.length ? `要対応 ${blockingFindings.length}件` : `注意 ${warningFindings.length}件`}
