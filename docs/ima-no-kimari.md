@@ -132,7 +132,7 @@ TKC（税理士の確定値）とうりぼーは、わざと違えている所�
   - 作るときの合計＝基本給＋歩合＋指名＋役職。状態は「草稿」（draft）
 - 給与の画面で爽夏さんが直す。休日の交代出勤（×500）・交通費・皆勤（積立 5,000）・メモを入れられる。画面で保存したときの合計＝基本給＋歩合＋指名＋休日＋役職＋交通費〔`Payroll.tsx` calcTotal〕
 - 状態は 草稿 → 確定（爽夏さん）→ TKC入力済（杉原さんが TKC に入れた後）〔`Payroll.tsx` transition〕
-- 月初の処理を同じ月にもう一度流すと、すでにある行は手で直した指名数以外の自動の項目（状態・合計を含む）を上書きする〔`upsert_payroll`〕
+- 月初の処理を同じ月にもう一度流したとき、確定済・TKC入力済の行は書かずに飛ばす（出力に `skipped`）。草稿の行だけ、手で直した指名数以外の自動の項目（合計を含む）を上書きする〔`upsert_payroll`・`LOCKED_PAYROLL_STATUSES`・2026-12-01 杉原氏決定（ROADMAP R33）〕
 - TKC に入れた後、`verify_tkc_pdf.py <給与明細PDF または 0002 CSV> --apply` で、明細の支給合計・差引・社保・所得税・住民税を各人の行に書き、状態を TKC入力済にする。あわせて店の合計を `beauty_monthly_data` に書く＝人件費（`salary_total`）＝支給合計−交通費／法定福利費（`legal_welfare`）＝健保＋厚生年金／交通費（`transport_total`）＝各人の `transit_amount` の合計〔`verify_tkc_pdf.py` apply_to_db〕
 - 交通費の正しい値は TKC の明細にしかない（しんせいくんとはまだつながっていない）。`verify_tkc_pdf.py` が明細と突き合わせる〔`verify_tkc_pdf.py` の冒頭〕
 - 給与画面の「取得」ボタンは、PC で `local_runner.py`（localhost:8765）が動いていれば `sync_salonboard.py --with-staff`（サロンボードにログインする古い経路）を流す〔`Payroll.tsx`・`scripts/local_runner.py`〕

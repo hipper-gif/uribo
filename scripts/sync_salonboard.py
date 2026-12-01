@@ -656,6 +656,9 @@ def calc_payroll(employee_id: int, store_id: int, year: int, mon: int, scraped: 
     }
 
 
+LOCKED_PAYROLL_STATUSES = ("confirmed", "tkc_entered")  # 月初の処理が上書きしない状態
+
+
 def upsert_payroll(record: dict) -> str:
     qs = urllib.parse.urlencode({
         "employee_id": f"eq.{record['employee_id']}",
@@ -664,8 +667,11 @@ def upsert_payroll(record: dict) -> str:
     })
     existing = _api_request("GET", f"beauty_payroll_monthly?{qs}")
     if isinstance(existing, list) and existing:
-        # PATCH (status=confirmed/tkc_entered なら自動取得部分のみ更新するが、シンプルに全PATCH)
-        # 既存レコードの手入力部分は壊さないため、自動部分のみPATCH
+        # 確定済・TKC入力済の行は書かない（2026-12-01 杉原氏「推奨で」・ROADMAP R33）。
+        # 前は status='draft' と total_amount まで PATCH していて、月初の処理を流し直すと確定後の行が草稿に戻った。
+        if existing[0].get("status") in LOCKED_PAYROLL_STATUSES:
+            return f"skipped（{existing[0].get('status')}＝確定後は書かない）"
+        # 草稿の行は自動部分を更新する。手で直した指名数は壊さない
         body = {k: v for k, v in record.items() if k not in (
             "employee_id", "year", "month",
             "nomination_count_actual",  # 手動補正値は壊さない
