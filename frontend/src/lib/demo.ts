@@ -41,7 +41,7 @@ const STORES: Row[] = [
 const ITEMS_SRC: [number, string, string, string, string, number, number][] = [
   [1, '売上', 'sales', '売上', '円', 0, 10],
   [2, '売上', 'customers', '客数', '人', 1, 20],
-  [3, '売上', 'unit_price', '客単価', '円', 0, 30],
+  [3, '売上', 'unit_price', '客単価', '円', 1, 30],
   [30, '管理費', 'mgmt_fee', '本部管理費', '円', 0, 90],
   [5, '変動費', 'cogs', '仕入高', '円', 0, 100],
   [29, '変動費', 'supplies', '備品消耗品', '円', 0, 110],
@@ -73,9 +73,9 @@ const ITEMS_SRC: [number, string, string, string, string, number, number][] = [
   [78, 'スポット費用', 'repair', '修繕費', '円', 0, 625],
   [80, '変動費', 'fees', '支払手数料', '円', 0, 635],
   [81, 'スポット費用', 'meeting', '会議費', '円', 0, 640],
-  [26, 'その他', 'total_expense', '支出合計', '円', 1, 900],
-  [27, 'その他', 'net_profit', '純利益', '円', 1, 910],
-  [28, 'その他', 'profit_rate', '利益率', '%', 1, 920],
+  [26, '集計', 'total_expense', '支出合計', '円', 1, 900],
+  [27, '集計', 'net_profit', '純利益', '円', 1, 910],
+  [28, '集計', 'profit_rate', '利益率', '%', 1, 920],
 ]
 const ITEMS: Row[] = ITEMS_SRC.map(([id, item_category, item_code, item_name, unit, is_calculated, sort_order]) => ({
   id, item_category, item_code, item_name, unit, is_calculated, calc_formula: null, sort_order, is_active: 1,
