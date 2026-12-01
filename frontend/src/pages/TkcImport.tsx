@@ -286,10 +286,10 @@ export function TkcImport({ initialFiscalYear, initialMonth, initialDataType, on
                 {findings.map((f, i) => (
                   <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12 }}>
                     <span style={{
-                      flexShrink: 0, fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 4,
+                      flexShrink: 0, fontSize: 11, fontWeight: 700, padding: '1px 6px', borderRadius: 4,
                       color: '#fff', background: f.severity === 'blocking' ? 'var(--negative)' : 'var(--warning, #c08a00)',
                     }}>{f.severity === 'blocking' ? '要対応' : '注意'}</span>
-                    <span className="chip" style={{ flexShrink: 0, fontSize: 9 }}>{f.group === 'journal' ? '仕訳の疑い' : '取込結果'}</span>
+                    <span className="chip" style={{ flexShrink: 0, fontSize: 11 }}>{f.group === 'journal' ? '仕訳の疑い' : '取込結果'}</span>
                     <div>
                       <div style={{ fontWeight: 600 }}>{f.rule} · {f.title}</div>
                       <div style={{ color: 'var(--ink-3)', lineHeight: 1.4 }}>{f.detail}</div>
@@ -343,8 +343,8 @@ export function TkcImport({ initialFiscalYear, initialMonth, initialDataType, on
                           </td>
                           <td>
                             <div style={{ fontWeight: 500 }}>{row.entry.tkc_code} {row.entry.tkc_name}</div>
-                            {row.skipped && <div style={{ fontSize: 10, color: 'var(--ink-3)' }}>(対象外)</div>}
-                            {row.unmapped && <div style={{ fontSize: 10, color: 'var(--negative)' }}>未マッピング</div>}
+                            {row.skipped && <div style={{ fontSize: 11, color: 'var(--ink-3)' }}>(対象外)</div>}
+                            {row.unmapped && <div style={{ fontSize: 11, color: 'var(--negative)' }}>未マッピング</div>}
                           </td>
                           <td className="tnum" style={{ textAlign: 'right', fontWeight: 500 }}>{formatAmount(row.entry.amount_incl)}</td>
                           <td>
@@ -356,7 +356,7 @@ export function TkcImport({ initialFiscalYear, initialMonth, initialDataType, on
                                 <div key={di} style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '2px 0' }}>
                                   <span style={{ fontSize: 12, minWidth: 120 }}>
                                     {it ? `${it.item_code} (${it.item_name})` : <span style={{ color: 'var(--negative)' }}>{d.item_code} 未登録</span>}
-                                    {crossStore && targetStore && <span className="chip" style={{ marginLeft: 4, fontSize: 9 }}>→{targetStore.name}</span>}
+                                    {crossStore && targetStore && <span className="chip" style={{ marginLeft: 4, fontSize: 11 }}>→{targetStore.name}</span>}
                                   </span>
                                 </div>
                               )
@@ -399,7 +399,7 @@ export function TkcImport({ initialFiscalYear, initialMonth, initialDataType, on
                                     return (
                                       <div key={di} style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
                                         <span>{d.date.slice(5)} {d.trader || d.memo || '—'} <b className="tnum">{formatAmount(d.amount)}</b></span>
-                                        <select value={cur} style={{ fontSize: 10, padding: '0 2px' }}
+                                        <select value={cur} style={{ fontSize: 11, padding: '0 2px' }}
                                           onChange={e => changeKind6117(row.entry.store_id, di, e.target.value as OutsourcingKind)}>
                                           <option value="twinkle">Twinkle代</option>
                                           <option value="itaku">業務委託(和田・今道)</option>
@@ -422,10 +422,10 @@ export function TkcImport({ initialFiscalYear, initialMonth, initialDataType, on
                             })()}
                             {row.entry.tkc_code !== '6117' && row.entry.details.length > 0 && row.entry.details.length <= 6 && (
                               <details>
-                                <summary style={{ cursor: 'pointer', fontSize: 10 }}>内訳 {row.entry.details.length}件</summary>
+                                <summary style={{ cursor: 'pointer', fontSize: 11 }}>内訳 {row.entry.details.length}件</summary>
                                 <div style={{ paddingTop: 4 }}>
                                   {row.entry.details.map((d, di) => (
-                                    <div key={di} style={{ fontSize: 10, lineHeight: 1.3 }}>
+                                    <div key={di} style={{ fontSize: 11, lineHeight: 1.3 }}>
                                       {d.date.slice(5)} {d.trader || d.memo || '—'} <span className="tnum">{formatAmount(d.amount)}</span>
                                     </div>
                                   ))}

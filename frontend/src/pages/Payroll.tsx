@@ -82,6 +82,9 @@ interface CommissionRow {
 }
 
 export function Payroll() {
+  // 知らせは画面の中に出す（ブラウザの窓を使わない）
+  const [notice, setNotice] = useState<string | null>(null)
+  const notify = (text: string) => setNotice(text)
   const init = prevMonth()
   const [year, setYear] = useState(init.year)
   const [month, setMonth] = useState(init.month)
@@ -124,10 +127,10 @@ export function Payroll() {
           if (data.returncode === 0) {
             // 自動でデータ再読み込み
             await load()
-            alert('サロンボードからの取得が終わりました。画面を更新しました。')
+            notify('サロンボードからの取得が終わりました。画面を更新しました。')
           } else {
             const tail = (data.log_tail || []).slice(-15).join('\n')
-            alert(`実行が途中で終わりました (rc=${data.returncode})\n\n最終ログ:\n${tail}`)
+            notify(`実行が途中で終わりました (rc=${data.returncode})\n\n最終ログ:\n${tail}`)
           }
         }
       } catch {/* ignore - server may be down */}
@@ -163,10 +166,10 @@ export function Payroll() {
       })
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) {
-          alert('給与明細の閲覧には Nicolio への管理者ログインが必要です')
+          notify('給与明細の閲覧には Nicolio への管理者ログインが必要です')
           return
         }
-        alert(`PDF取得失敗: HTTP ${res.status}\n（まだサーバーに反映されていない可能性）`)
+        notify(`PDF取得失敗: HTTP ${res.status}\n（まだサーバーに反映されていない可能性）`)
         return
       }
       const blob = await res.blob()
@@ -174,7 +177,7 @@ export function Payroll() {
       window.open(url, '_blank')
       setTimeout(() => URL.revokeObjectURL(url), 5000)
     } catch (err) {
-      alert('PDF取得エラー: ' + (err as Error).message)
+      notify('PDF取得エラー: ' + (err as Error).message)
     }
   }
 
@@ -233,7 +236,7 @@ export function Payroll() {
     }
     setStoreNoteSaving(null)
     if (e) {
-      alert('店舗メモ保存失敗: ' + e.message)
+      notify('店舗メモ保存失敗: ' + e.message)
       return
     }
     load()
@@ -292,7 +295,7 @@ export function Payroll() {
     }
     const { error: e } = await apiPatch('beauty_payroll_monthly', { id: `eq.${orig.id}` }, patch)
     if (e) {
-      alert('保存失敗: ' + e.message)
+      notify('保存失敗: ' + e.message)
       return
     }
     cancelEdit()
@@ -304,7 +307,7 @@ export function Payroll() {
     const patch: Record<string, unknown> = { status: to }
     if (to === 'confirmed') patch.confirmed_at = new Date().toISOString().slice(0, 19).replace('T', ' ')
     const { error: e } = await apiPatch('beauty_payroll_monthly', { id: `eq.${r.id}` }, patch)
-    if (e) alert('変更失敗: ' + e.message)
+    if (e) notify('変更失敗: ' + e.message)
     else load()
   }
 
@@ -328,6 +331,12 @@ export function Payroll() {
 
   return (
     <div className="payroll-page">
+      {notice && (
+        <div className={`notice-bar${/失敗|エラー|途中で終わり/.test(notice) ? ' is-error' : ''}`} role="status">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice(null)}>閉じる</button>
+        </div>
+      )}
       <div className="payroll-header">
         <h2>美容部 給与計算</h2>
         <div className="payroll-controls">
@@ -370,12 +379,12 @@ export function Payroll() {
               body: JSON.stringify({ month: monthStr, mode: 'with-staff' }),
             })
             if (res.status === 202) {
-              alert('実行を開始しました\n\nサロンボードのブラウザが立ち上がります。\n• CAPTCHAが出たら手動で解いてください\n• 完了後（1-2分）、この画面の「更新」をクリック')
+              notify('実行を開始しました\n\nサロンボードのブラウザが立ち上がります。\n• CAPTCHAが出たら手動で解いてください\n• 完了後（1-2分）、この画面の「更新」をクリック')
               startStatusPolling()
               return
             }
             if (res.status === 409) {
-              alert('既に実行中です。完了までお待ちください。')
+              notify('既に実行中です。完了までお待ちください。')
               return
             }
             throw new Error('HTTP ' + res.status)
@@ -393,7 +402,7 @@ export function Payroll() {
               '【ワンクリック実行を有効化】キャンセルを押すと方法を表示'
             )
             if (!setup) {
-              alert(
+              notify(
                 'ローカルランナー初期セットアップ\n\n' +
                 '管理者権限のPowerShellで一度だけ実行:\n' +
                 '  powershell -ExecutionPolicy Bypass -File ' +

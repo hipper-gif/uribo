@@ -314,7 +314,7 @@ export function MonthlyReport() {
                               <tr key={`tax-${item.id}`} className="sub-row" style={{ color: 'var(--ink-3)' }}>
                                 <td className="col-label" style={{ paddingLeft: 32 }}>
                                   {item.item_name}
-                                  <span style={{ marginLeft: 6, fontSize: 10, color: 'var(--ink-3)' }}>
+                                  <span style={{ marginLeft: 6, fontSize: 11, color: 'var(--ink-3)' }}>
                                     {item.item_code === 'withholding_tax' ? '(参考)' : '(自動計算)'}
                                   </span>
                                 </td>
@@ -408,7 +408,7 @@ export function MonthlyReport() {
                   <div style={{ borderTop: '1px solid var(--rule)', paddingTop: 12 }}>
                     <div className="smallcaps" style={{ marginBottom: 8 }}>費用内訳</div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      {EXPENSE_CATEGORIES.map(cat => {
+                      {EXPENSE_CATEGORIES.filter(c => (expenseGroups[c] ?? []).some(i => i.item_code !== MGMT_FEE_CODE)).map(cat => {
                         const v = catTotal(cat, aLookup, month)
                         const max = Math.max(...EXPENSE_CATEGORIES.map(c => catTotal(c, aLookup, month)), 1)
                         return (

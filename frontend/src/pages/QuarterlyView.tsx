@@ -358,7 +358,7 @@ export function QuarterlyView() {
               <div className="card">
                 <div className="card-head"><div className="card-title"><span className="index">BREAKDOWN</span>費用構成</div></div>
                 <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {EXPENSE_CATEGORIES.map(cat => {
+                  {EXPENSE_CATEGORIES.filter(c => (expenseGroups[c] ?? []).some(it => it.item_code !== MGMT_FEE_CODE)).map(cat => {
                     const v = qSumCat(cat, aLookup)
                     const t = qSumCat(cat, tLookup)
                     const max = Math.max(...EXPENSE_CATEGORIES.map(c => Math.max(qSumCat(c, aLookup), qSumCat(c, tLookup))), 1)

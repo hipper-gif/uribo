@@ -203,7 +203,7 @@ export default function DemoPayroll() {
                     <span className="tnum">{isEdit ? field('transit', 100) : yen(r.transit_amount)}</span>
                   </div>
                   <div className="pay-total">
-                    <span>合計{hourly && <span className="pay-sub">時給ぶんを除く</span>}</span>
+                    <span>{hourly ? '手当の合計' : '合計'}{hourly && <span className="pay-sub">時給ぶんは別</span>}</span>
                     <span className="pay-total-v tnum">{yen(c ? c.total_amount : r.total_amount)}</span>
                   </div>
                   <div className="pay-actions">

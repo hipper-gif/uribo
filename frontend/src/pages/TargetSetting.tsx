@@ -240,6 +240,13 @@ export function TargetSetting() {
   }
 
   const totalChanges = changedCells.size + changedMeta.size
+  // 保存していない変更があるまま、閉じる・再読み込みをしようとしたら止める
+  useEffect(() => {
+    if (totalChanges === 0) return
+    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', h)
+    return () => window.removeEventListener('beforeunload', h)
+  }, [totalChanges])
 
   function changedMetaMonths(): number[] {
     const months = new Set<number>()
@@ -803,7 +810,7 @@ export function TargetSetting() {
           {/* Helper panel — collapsed by default */}
           {storeId !== 0 && <details className="card helper-details" style={{ marginBottom: 12 }}>
             <summary className="helper-bar" style={{ cursor: 'pointer', listStyle: 'none' }}>
-              <span className="caret" style={{ fontSize: 10, marginRight: 6, display: 'inline-block', transition: 'transform 0.15s' }}>▶</span>
+              <span className="caret" style={{ fontSize: 11, marginRight: 6, display: 'inline-block', transition: 'transform 0.15s' }}>▶</span>
               <span className="smallcaps" style={{ color: 'var(--ink-4)', paddingRight: 8 }}>一括入力ヘルパー</span>
               <span style={{ fontSize: 11, color: 'var(--ink-4)' }}>売上配分・人件費計算・固定費コピー・変動費比率</span>
             </summary>
@@ -1188,7 +1195,7 @@ export function TargetSetting() {
                                   onFocus={e => e.target.select()}
                                   onChange={e => handleVariableRateChange(item.id, e.target.value)}
                                   placeholder="—" />
-                                <span style={{ fontSize: 10, color: 'var(--ink-4)' }}>%</span>
+                                <span style={{ fontSize: 11, color: 'var(--ink-4)' }}>%</span>
                               </span>
                             )}
                           </div>

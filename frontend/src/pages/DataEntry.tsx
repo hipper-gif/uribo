@@ -1,5 +1,6 @@
-import { useState, useMemo, useCallback, useEffect, lazy, Suspense } from 'react'
-import { IS_DEMO } from '../lib/demo'
+import { useState, useMemo, useCallback, useEffect, useRef, lazy, Suspense } from 'react'
+import { IS_DEMO, MGMT_FEE_LABEL } from '../lib/demo'
+import { NumInput } from '../components/NumInput'
 import { useStores, useItemMaster } from '../lib/useBeautyData'
 import { apiGet, apiPost, apiPatch } from '../lib/api'
 import { FISCAL_MONTHS, MONTH_LABELS, EXPENSE_CATEGORIES, MGMT_FEE_CODE, TAX_EXCLUSIVE_INPUT_CODES, COPY_PREV_CATEGORIES, currentFiscalYear, formatAmount, formatPercent, formatMan, calcDerivedAmount } from '../lib/types'
@@ -30,6 +31,10 @@ export function DataEntry() {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [showTkcImport, setShowTkcImport] = useState(false)
+  // 保存していない入力の下書き（店・年度・月・種類ごと。ブラウザのタブを閉じるまで残す）
+  const [restored, setRestored] = useState(0)
+  const baseline = useRef<FormValues>({})
+  const loadedKey = useRef('')
 
   const topItems = useMemo(() =>
     items.filter(i => i.item_category === '売上').sort((a, b) => a.sort_order - b.sort_order), [items])
@@ -78,9 +83,33 @@ export function DataEntry() {
         if (pv) newValues[item.id] = pv.amount
       }
     }
-    setValues(newValues)
+    baseline.current = newValues
+    const key = `entry-draft:${storeId}:${fiscalYear}:${month}:${dataType}`
+    let draft: FormValues = {}
+    try { draft = JSON.parse(sessionStorage.getItem(key) ?? '{}') } catch { /* 壊れた下書きは無視 */ }
+    loadedKey.current = key
+    setRestored(Object.keys(draft).length)
+    setValues({ ...newValues, ...draft })
     setLoading(false)
   }, [storeId, fiscalYear, month, dataType, items, itemIsTaxExclusive])
+
+  // 読み込んだ値と違う所だけを下書きに残す。同じに戻ったら消す
+  useEffect(() => {
+    if (!loadedKey.current) return
+    const diff: FormValues = {}
+    for (const [id, v] of Object.entries(values)) {
+      if ((baseline.current[+id] ?? '') !== (v ?? '')) diff[+id] = v
+    }
+    try {
+      if (Object.keys(diff).length) sessionStorage.setItem(loadedKey.current, JSON.stringify(diff))
+      else sessionStorage.removeItem(loadedKey.current)
+    } catch { /* 保存できない環境では下書きなしで動く */ }
+  }, [values])
+
+  const discardDraft = useCallback(() => {
+    setValues(baseline.current)
+    setRestored(0)
+  }, [])
 
   useEffect(() => { if (items.length > 0) loadData() }, [loadData, items.length])
 
@@ -188,6 +217,8 @@ export function DataEntry() {
         }
       }
       await Promise.all(promises)
+      try { sessionStorage.removeItem(loadedKey.current) } catch { /* 無視 */ }
+      loadedKey.current = ''
       setMessage({ type: 'success', text: '保存しました' })
       await loadData()
     } catch {
@@ -262,7 +293,7 @@ export function DataEntry() {
               <div className="card-head">
                 <div className="card-title">
                   <span className="index">01</span>売上
-                  <span className="chip" style={{ marginLeft: 8, fontSize: 10, fontWeight: 500 }}>税込入力</span>
+                  <span className="chip" style={{ marginLeft: 8, fontSize: 11, fontWeight: 500 }}>税込入力</span>
                 </div>
               </div>
               {ReserveImport && dataType === '実績' && (
@@ -288,7 +319,7 @@ export function DataEntry() {
                           return item.item_code === 'customers' ? v.toLocaleString() : formatMan(v)
                         })()}
                       </span>
-                      <input type="number" inputMode="numeric" pattern="[0-9]*" value={values[item.id] ?? ''} onChange={e => setValue(item.id, e.target.value)}
+                      <NumInput value={values[item.id]} onChange={v => setValue(item.id, v)}
                         placeholder="0" className="entry-input tnum" />
                     </div>
                   ) : (
@@ -318,13 +349,14 @@ export function DataEntry() {
             {EXPENSE_CATEGORIES.map((cat, idx) => {
               const catItems = expenseGroups[cat]
               if (!catItems || catItems.length === 0) return null
-              const sub = catTotal(cat)
+              const onlyMgmt = catItems.every(i => i.item_code === MGMT_FEE_CODE)
+              const sub = onlyMgmt ? mgmtFee : catTotal(cat)
               return (
                 <div className="card" key={cat}>
                   <div className="card-head">
                     <div className="card-title">
                       <span className="index">{String(idx + 2).padStart(2, '0')}</span>{cat}
-                      <span className="chip" style={{ marginLeft: 8, fontSize: 10, fontWeight: 500 }}>
+                      <span className="chip" style={{ marginLeft: 8, fontSize: 11, fontWeight: 500 }}>
                         {cat === '変動費' ? '税抜・税込混在(item毎)' : '税込入力'}
                       </span>
                     </div>
@@ -368,7 +400,7 @@ export function DataEntry() {
                               return formatMan(TAX_EXCLUSIVE_INPUT_CODES.has(item.item_code) ? v / 1.1 : v)
                             })()}
                           </span>
-                          <input type="number" inputMode="numeric" pattern="[0-9]*" value={values[item.id] ?? ''} onChange={e => setValue(item.id, e.target.value)}
+                          <NumInput value={values[item.id]} onChange={v => setValue(item.id, v)}
                             placeholder="0" className="entry-input tnum" />
                         </div>
                       )
@@ -394,7 +426,7 @@ export function DataEntry() {
                   </div>
                 </div>
                 <div style={{ borderTop: '1px solid var(--rule)', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {EXPENSE_CATEGORIES.map(cat => (
+                  {EXPENSE_CATEGORIES.filter(cat => !(expenseGroups[cat] ?? []).every(i => i.item_code === MGMT_FEE_CODE)).map(cat => (
                     <div key={cat} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ink-2)' }}>
                       <span>{cat}</span>
                       <span className="tnum">{catTotal(cat) ? formatAmount(Math.round(catTotal(cat))) : '—'}</span>
@@ -404,6 +436,12 @@ export function DataEntry() {
                     <span>支出合計</span>
                     <span className="tnum">¥{formatAmount(Math.round(totalExp))}</span>
                   </div>
+                  {mgmtFee > 0 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ink-2)' }}>
+                      <span>{MGMT_FEE_LABEL}</span>
+                      <span className="tnum">{formatAmount(Math.round(mgmtFee))}</span>
+                    </div>
+                  )}
                 </div>
                 <div style={{ borderTop: '2px solid var(--ink)', paddingTop: 12 }}>
                   <div className="smallcaps" style={{ marginBottom: 4 }}>純利益</div>
@@ -439,6 +477,12 @@ export function DataEntry() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          {restored > 0 && !message && (
+            <span style={{ fontSize: 12, color: 'var(--ink-2)' }}>
+              保存していない入力 {restored}件を戻しました
+              <button type="button" className="imp-link" onClick={discardDraft}>捨てる</button>
+            </span>
+          )}
           {message && (
             <span style={{ fontSize: 12, color: message.type === 'success' ? 'var(--positive)' : 'var(--negative)' }}>
               {message.text}

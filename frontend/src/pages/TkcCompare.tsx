@@ -350,7 +350,7 @@ export function TkcCompare() {
                     const ng = !manual && !r.withinTol
                     return (
                       <tr key={i} style={{ borderBottom: '1px solid var(--rule-soft)', background: manual ? 'var(--paper-2)' : ng ? 'rgba(220,80,80,0.08)' : undefined }}>
-                        <td style={{ padding: '6px 10px' }}>{r.rule.label} <span style={{ color: 'var(--ink-4)', fontFamily: 'monospace', fontSize: 10 }}>{r.rule.tkcCodes.join('+')}</span></td>
+                        <td style={{ padding: '6px 10px' }}>{r.rule.label} <span style={{ color: 'var(--ink-4)', fontFamily: 'monospace', fontSize: 11 }}>{r.rule.tkcCodes.join('+')}</span></td>
                         <td className="tnum" style={{ padding: '6px 10px', textAlign: 'right' }}>{formatAmount(r.tkcInclTotal)}</td>
                         <td className="tnum" style={{ padding: '6px 10px', textAlign: 'right', color: 'var(--ink-3)' }}>{r.rule.offsetIncl ? (r.rule.offsetIncl > 0 ? '+' : '') + formatAmount(r.rule.offsetIncl) : '—'}</td>
                         <td className="tnum" style={{ padding: '6px 10px', textAlign: 'right' }}>{formatAmount(r.uriboTotal)}</td>
@@ -360,7 +360,7 @@ export function TkcCompare() {
                         <td style={{ padding: '6px 10px', textAlign: 'center' }}>
                           {manual ? <span style={{ color: 'var(--ink-3)', fontSize: 11 }}>手動</span> : ng ? <span style={{ color: 'var(--negative)', fontWeight: 700 }}>要確認</span> : <span style={{ color: 'var(--positive)' }}>一致</span>}
                         </td>
-                        <td style={{ padding: '6px 10px', fontSize: 10, color: 'var(--ink-3)' }}>{r.rule.note}</td>
+                        <td style={{ padding: '6px 10px', fontSize: 11, color: 'var(--ink-3)' }}>{r.rule.note}</td>
                       </tr>
                     )
                   })}

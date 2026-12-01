@@ -87,7 +87,7 @@ input { font-family: inherit; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-name { font-weight: 600; font-size: 15px; color: var(--ink); }
 .brand-sub {
-  font-size: 10.5px; color: var(--ink-3);
+  font-size: 11.5px; color: var(--ink-3);
   font-family: var(--font-mono); letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -109,7 +109,7 @@ input { font-family: inherit; }
   border-radius: 2px 2px 0 0;
 }
 .nav-num {
-  font-family: var(--font-mono); font-size: 10px;
+  font-family: var(--font-mono); font-size: 11px;
   color: var(--ink-4); font-weight: 500;
 }
 .nav-item[aria-current="page"] .nav-num, .nav-item.active .nav-num { color: var(--accent); }
@@ -176,7 +176,7 @@ input { font-family: inherit; }
 .seg-btn:hover { color: var(--ink-2); }
 .seg-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .seg-btn[aria-pressed="true"] .sub { opacity: 0.7; }
-.seg-btn .sub { font-family: var(--font-mono); font-size: 10px; color: var(--ink-4); }
+.seg-btn .sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); }
 
 .select {
   appearance: none; background: var(--paper);
@@ -205,7 +205,7 @@ input { font-family: inherit; }
   background: var(--accent-soft); color: var(--accent-ink); font-weight: 600;
 }
 .month-btn .q {
-  font-size: 9px; font-family: var(--font-mono);
+  font-size: 11px; font-family: var(--font-mono);
   color: var(--ink-4); letter-spacing: 0.05em;
 }
 .month-btn[aria-pressed="true"] .q { color: var(--accent-ink); opacity: 0.7; }
@@ -225,7 +225,7 @@ input { font-family: inherit; }
   display: flex; align-items: center; gap: 8px;
 }
 .card-title .index {
-  font-family: var(--font-mono); font-size: 10px;
+  font-family: var(--font-mono); font-size: 11px;
   color: var(--ink-4); letter-spacing: 0.08em;
 }
 
@@ -304,13 +304,13 @@ input { font-family: inherit; }
 
 .caret {
   display: inline-block; width: 12px; text-align: center;
-  color: var(--ink-4); font-size: 9px; margin-right: 6px;
+  color: var(--ink-4); font-size: 11px; margin-right: 6px;
   transition: transform 0.15s;
 }
 .cat-row[aria-expanded="true"] .caret { transform: rotate(90deg); color: var(--accent); }
 
 .ach {
-  display: block; font-size: 9.5px; font-family: var(--font-mono);
+  display: block; font-size: 11px; font-family: var(--font-mono);
   letter-spacing: -0.02em; margin-top: 1px; opacity: 0.9;
 }
 .ach.pos { color: var(--positive); }
@@ -333,7 +333,7 @@ input { font-family: inherit; }
   overflow: hidden;
 }
 .kpi-label {
-  font-size: 10.5px; text-transform: uppercase;
+  font-size: 11.5px; text-transform: uppercase;
   letter-spacing: 0.08em; color: var(--ink-4);
   font-family: var(--font-mono);
   display: flex; align-items: center; gap: 6px;
@@ -460,7 +460,7 @@ input { font-family: inherit; }
 .savebar .summary { display: flex; align-items: center; gap: 18px; font-size: 12.5px; }
 .savebar .summary .item { display: flex; flex-direction: column; }
 .savebar .summary .item .k {
-  font-size: 10px; color: var(--ink-4); text-transform: uppercase;
+  font-size: 11px; color: var(--ink-4); text-transform: uppercase;
   letter-spacing: 0.06em; font-family: var(--font-mono);
 }
 .savebar .summary .item .v { font-family: var(--font-mono); font-size: 14px; font-weight: 600; }
@@ -469,7 +469,7 @@ input { font-family: inherit; }
 .chip {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 2px 7px; border-radius: 4px;
-  font-family: var(--font-mono); font-size: 10.5px;
+  font-family: var(--font-mono); font-size: 11.5px;
   background: var(--paper-3); color: var(--ink-2); font-weight: 500;
 }
 .chip.pos { background: var(--positive-soft); color: var(--positive); }
@@ -485,7 +485,7 @@ input { font-family: inherit; }
 
 /* Utilities */
 .smallcaps {
-  font-family: var(--font-mono); font-size: 10.5px;
+  font-family: var(--font-mono); font-size: 11.5px;
   text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-4);
 }
 .tnum { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
@@ -561,7 +561,7 @@ input { font-family: inherit; }
   }
   .bottom-tab .bt-icon { display: flex; align-items: center; justify-content: center; height: 21px; }
   .bottom-tab .bt-icon svg { display: block; }
-  .bottom-tab .bt-label { font-size: 10px; font-weight: 500; }
+  .bottom-tab .bt-label { font-size: 11px; font-weight: 500; }
   .bottom-tab.active { color: var(--accent); }
   .app { padding-bottom: 64px; } /* ボトムタブ分のスペース */
 }
@@ -658,7 +658,7 @@ input { font-family: inherit; }
 .helper-btn:hover { border-color: var(--ink-3); color: var(--ink); }
 .helper-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
 .helper-btn-sub {
-  font-size: 10px; font-family: var(--font-mono);
+  font-size: 11px; font-family: var(--font-mono);
   color: var(--ink-4); letter-spacing: 0.04em; text-transform: uppercase;
 }
 .helper-btn.active .helper-btn-sub { color: var(--accent-ink); opacity: 0.7; }
@@ -673,7 +673,7 @@ input { font-family: inherit; }
   display: flex; flex-direction: column; gap: 6px;
 }
 .helper-label {
-  font-size: 10.5px; color: var(--ink-3);
+  font-size: 11.5px; color: var(--ink-3);
   text-transform: uppercase; letter-spacing: 0.06em;
   font-family: var(--font-mono);
 }
@@ -691,7 +691,7 @@ input { font-family: inherit; }
   width: 100%; border-collapse: collapse; font-size: 12px;
 }
 .staff-table th {
-  font-size: 10.5px; color: var(--ink-3); font-weight: 500;
+  font-size: 11.5px; color: var(--ink-3); font-weight: 500;
   text-transform: uppercase; letter-spacing: 0.04em;
   font-family: var(--font-mono); padding: 4px 8px;
   border-bottom: 1px solid var(--rule);
@@ -788,7 +788,7 @@ input { font-family: inherit; }
 .rp-table.ymx td.avg { color: var(--ink-3); font-weight: 400; }
 .rp-table.ymx tr.cost td.nm { padding-left: 12px; }
 .rp-table.ymx tr.rate td { color: var(--ink-2); font-size: 10.5px; }
-.chip-s { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 8px; background: var(--paper-3); color: var(--ink-3); font-size: 9.5px; font-weight: 500; }
+.chip-s { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 8px; background: var(--paper-3); color: var(--ink-3); font-size: 11px; font-weight: 500; }
 
 /* 印刷ボタン（トップバー右） */
 .print-btn {
@@ -971,3 +971,22 @@ input { font-family: inherit; }
 
 /* デモ版はロゴが無いので、スマホでも名前と「数字は架空です」を上の帯に出す */
 .app.is-demo .brand-text { display: flex; }
+
+/* ── スマホで押す所を 44px 以上にする ── */
+@media (max-width: 640px) {
+  .btn, .seg-btn, .select, .rp-print { min-height: 44px; }
+  .cell-input { height: 44px; }
+  .bottom-tab { min-height: 44px; }
+}
+/* 「10 – 12月」が途中で折れないように */
+.month-btn .q, .month-btn span { white-space: nowrap; }
+/* 画面の中に出す知らせ（ブラウザの窓の代わり） */
+.notice-bar {
+  position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); z-index: 60;
+  max-width: min(560px, calc(100vw - 24px)); padding: 12px 16px;
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--ink); color: var(--paper); border-radius: 8px;
+  font-size: 13px; line-height: 1.6; white-space: pre-wrap; box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+.notice-bar.is-error { background: var(--negative); }
+.notice-bar button { flex: none; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; min-height: 24px; }
