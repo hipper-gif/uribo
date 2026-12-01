@@ -656,7 +656,7 @@ export function TargetSetting() {
   const years = Array.from({ length: 6 }, (_, i) => currentFiscalYear() - i)
 
   const HELPERS: { id: HelperId; label: string; sub: string }[] = [
-    { id: 'all', label: '★ まとめて設定', sub: '売上→支出 一括' },
+    { id: 'all', label: 'まとめて設定', sub: '売上→支出 一括' },
     { id: 'sales', label: '① 売上配分', sub: '年額→月次展開' },
     { id: 'labor', label: '② 人件費', sub: `${STAFF_SOURCE}連携` },
     { id: 'fixed', label: '③ 固定費', sub: '前年実績コピー' },

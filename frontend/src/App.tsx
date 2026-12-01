@@ -51,7 +51,7 @@ const DEMO_HIDDEN = new Set(['/grades', '/tkc-compare'])
 
 // 管理者専用ナビ(?admin=1 で表示)
 const ADMIN_NAV = [
-  { to: '/tkc-compare', label: 'TKC比較', idx: '★' },
+  { to: '/tkc-compare', label: 'TKC比較', idx: '09' },
 ]
 
 const NICOLIO_HOME = NO_INTERNAL ? '' : 'https://twinklemark.xsrv.jp/nicolio/'

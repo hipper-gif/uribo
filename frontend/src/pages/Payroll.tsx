@@ -124,10 +124,10 @@ export function Payroll() {
           if (data.returncode === 0) {
             // 自動でデータ再読み込み
             await load()
-            alert('✅ サロンボード取得完了！画面を更新しました。')
+            alert('サロンボードからの取得が終わりました。画面を更新しました。')
           } else {
             const tail = (data.log_tail || []).slice(-15).join('\n')
-            alert(`⚠ 実行終了 (rc=${data.returncode})\n\n最終ログ:\n${tail}`)
+            alert(`実行が途中で終わりました (rc=${data.returncode})\n\n最終ログ:\n${tail}`)
           }
         }
       } catch {/* ignore - server may be down */}
@@ -346,7 +346,7 @@ export function Payroll() {
             ))}
           </select>
           <button className="payroll-btn-primary" onClick={load}>更新</button>
-          <button className="payroll-btn-secondary" onClick={openMonthPdf}>📄 給与明細PDF</button>
+          <button className="payroll-btn-secondary" onClick={openMonthPdf}>給与明細PDF</button>
         </div>
       </div>
 
@@ -370,7 +370,7 @@ export function Payroll() {
               body: JSON.stringify({ month: monthStr, mode: 'with-staff' }),
             })
             if (res.status === 202) {
-              alert('🚀 実行を開始しました\n\nサロンボードのブラウザが立ち上がります。\n• CAPTCHAが出たら手動で解いてください\n• 完了後（1-2分）、この画面の「更新」をクリック')
+              alert('実行を開始しました\n\nサロンボードのブラウザが立ち上がります。\n• CAPTCHAが出たら手動で解いてください\n• 完了後（1-2分）、この画面の「更新」をクリック')
               startStatusPolling()
               return
             }
@@ -394,7 +394,7 @@ export function Payroll() {
             )
             if (!setup) {
               alert(
-                '🛠 ローカルランナー初期セットアップ\n\n' +
+                'ローカルランナー初期セットアップ\n\n' +
                 '管理者権限のPowerShellで一度だけ実行:\n' +
                 '  powershell -ExecutionPolicy Bypass -File ' +
                 'C:\\Users\\nikon\\projects\\uribo\\scripts\\register_local_runner.ps1\n\n' +
@@ -411,7 +411,7 @@ export function Payroll() {
             {isExecutable ? (
               <>
                 <button className="payroll-btn-primary" onClick={runSync} disabled={syncRunning} style={{ fontSize: 15, padding: '12px 24px' }}>
-                  {syncRunning ? '⏳ 実行中... (サロンボードのブラウザで操作してください)' : '📥 サロンボードから取得して投入'}
+                  {syncRunning ? '実行中... (サロンボードのブラウザで操作してください)' : 'サロンボードから取得して投入'}
                 </button>
                 <p style={{ marginTop: 16, fontSize: 12, color: '#888', textAlign: 'left', lineHeight: 1.6 }}>
                   ※ ローカルランナー(localhost:8765)が起動していれば、このボタンで直接実行されます。<br/>
@@ -452,8 +452,8 @@ export function Payroll() {
             </div>
             <div className="payroll-spacer"></div>
             <div className="payroll-view-toggle">
-              <button className={viewMode === 'card' ? 'active' : ''} onClick={() => changeView('card')}>📇 カード</button>
-              <button className={viewMode === 'table' ? 'active' : ''} onClick={() => changeView('table')}>📋 一覧</button>
+              <button className={viewMode === 'card' ? 'active' : ''} onClick={() => changeView('card')}>カード</button>
+              <button className={viewMode === 'table' ? 'active' : ''} onClick={() => changeView('table')}>一覧</button>
             </div>
           </div>
 
@@ -849,7 +849,7 @@ export function Payroll() {
             <p>・パート(時給制)の基本給は¥0表示。時給×勤務時間はTKC側で確定</p>
             <p>・皆勤手当 ¥5,000は積立、月次合計には含めず賞与で精算</p>
             <p>・状態: 草稿(scrape直後) → 確定(爽夏さん確認済) → TKC入力済(杉原さん入力後)</p>
-            <p>・上部の「📄 給与明細PDF」ボタンで、選択月の全員分PDFを開けます</p>
+            <p>・上部の「給与明細PDF」ボタンで、選択月の全員分PDFを開けます</p>
           </div>
         </>
       )}

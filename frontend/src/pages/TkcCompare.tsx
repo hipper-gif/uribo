@@ -270,7 +270,7 @@ export function TkcCompare() {
           TKC CSV を読み込む
           <input type="file" accept=".csv" onChange={handleFileChange} style={{ display: 'none' }} />
         </label>
-        {fileName && <span style={{ fontSize: 12, color: 'var(--ink-3)' }}>📄 {fileName}</span>}
+        {fileName && <span style={{ fontSize: 12, color: 'var(--ink-3)' }}>{fileName}</span>}
         {error && <span style={{ fontSize: 12, color: 'var(--negative)' }}>{error}</span>}
       </div>
 
@@ -322,13 +322,13 @@ export function TkcCompare() {
           {reconResults.length > 0 && (
             <div className="card" style={{ marginBottom: 12, ...(reconFlagged.length ? { borderColor: 'var(--negative)' } : {}) }}>
               <div className="card-head">
-                <div className="card-title"><span className="index">✓?</span>残差突合（正しさ検証）</div>
+                <div className="card-title"><span className="index">CHECK</span>残差突合（正しさ検証）</div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <select className="select" value={reconMonth} onChange={e => setReconMonth(Number(e.target.value))}>
                     {availableMonths.map(m => <option key={m} value={m}>{MONTH_LABELS[m]}</option>)}
                   </select>
                   <span className="chip" style={{ color: reconFlagged.length ? 'var(--negative)' : 'var(--positive)' }}>
-                    {reconFlagged.length ? `要確認 ${reconFlagged.length}件` : `全${reconAuto.length}科目 一致 ✓`}
+                    {reconFlagged.length ? `要確認 ${reconFlagged.length}件` : `全${reconAuto.length}科目 一致`}
                   </span>
                 </div>
               </div>
@@ -358,7 +358,7 @@ export function TkcCompare() {
                           {r.residual >= 0 ? '+' : ''}{formatAmount(r.residual)}
                         </td>
                         <td style={{ padding: '6px 10px', textAlign: 'center' }}>
-                          {manual ? <span style={{ color: 'var(--ink-3)', fontSize: 11 }}>手動</span> : ng ? <span style={{ color: 'var(--negative)', fontWeight: 700 }}>⚠</span> : <span style={{ color: 'var(--positive)' }}>✓</span>}
+                          {manual ? <span style={{ color: 'var(--ink-3)', fontSize: 11 }}>手動</span> : ng ? <span style={{ color: 'var(--negative)', fontWeight: 700 }}>要確認</span> : <span style={{ color: 'var(--positive)' }}>一致</span>}
                         </td>
                         <td style={{ padding: '6px 10px', fontSize: 10, color: 'var(--ink-3)' }}>{r.rule.note}</td>
                       </tr>
@@ -367,7 +367,7 @@ export function TkcCompare() {
                 </tbody>
               </table>
               <div style={{ marginTop: 8, fontSize: 11, color: 'var(--ink-3)', lineHeight: 1.5 }}>
-                残差 = うりぼー − (TKC税込換算 + 意図的差分)。<b>0に近いほど会計的に正しい</b>。⚠は許容超＝真の誤りの疑い。「手動」は税区分混在・按分のため自動判定せず参考表示（人件費・外注ブロック）。<br />
+                残差 = うりぼー − (TKC税込換算 + 意図的差分)。<b>0に近いほど会計的に正しい</b>。「要確認」は許容超＝真の誤りの疑い。「手動」は税区分混在・按分のため自動判定せず参考表示（人件費・外注ブロック）。<br />
                 ※意図的差分の宣言は <code>tkcRecon.ts</code> の RECON_RULES（CLAUDE.md「TKC連携イレギュラー運用」と1対1）。運用が変わったら必ず同期。
               </div>
             </div>

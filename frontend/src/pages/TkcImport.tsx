@@ -242,7 +242,7 @@ export function TkcImport({ initialFiscalYear, initialMonth, initialDataType, on
         <div className="page-head">
           <div>
             <div className="page-title-row">
-              <span className="page-index">— ★ / TKC IMPORT</span>
+              <span className="page-index">— TKC IMPORT</span>
               <h1 className="page-title">TKCインポート</h1>
             </div>
             <div className="page-subtitle">TKC仕訳帳CSVから美容部門(011/012)を抽出してうりぼーに反映</div>
@@ -379,7 +379,7 @@ export function TkcImport({ initialFiscalYear, initialMonth, initialDataType, on
                             ))}
                           </td>
                           <td className="tnum" style={{ textAlign: 'right', color: Math.abs(diff) > 1 ? 'var(--negative)' : 'var(--positive)', fontSize: 12 }}>
-                            {Math.abs(diff) > 1 ? (diff > 0 ? '+' : '') + formatAmount(diff) : '✓'}
+                            {Math.abs(diff) > 1 ? (diff > 0 ? '+' : '') + formatAmount(diff) : '一致'}
                           </td>
                           <td style={{ fontSize: 11, color: 'var(--ink-3)', maxWidth: 280 }}>
                             {rule?.note && <div style={{ marginBottom: 4 }}>{rule.note}</div>}
