@@ -76,3 +76,4 @@
 | R39 | 基本給の写しを Mneme へ送る月1回の安全網（`sync_grades_to_mneme.py --apply`）は `run_monthly.ps1` にあったが、今の月初の処理（clio `uribo_month_start.py`）では流れない。月初に足すか | Clio | 要確認 |
 | R40 | 前の CLAUDE.md に DB のパスワードと Nicolio API のトークンが書いてあった（2026-12-01 に消した。DB のパスワードは本番で通らない＝変更済み。トークンは `scripts/verify_tkc_pdf.py` の既定値にも残る）。git の履歴に残るので、トークンを替えるか | 杉原 | 要確認 |
 | R41 | 前の CLAUDE.md の「`transport_total` は is_calculated=1／is_active=0」は本番と違う（本番は is_active=1・is_calculated=0＝手入力の項目）。今の決まりは本番どおりに書いた。合っていればこの行を済にする | Clio | 要確認 |
+| R42 | **給与画面の残業の入力を「時間」と「分」に分ける**（今は数字1つで、9月分から「3.45」＝3時間45分のような「時.分」で入っている。DB と TKC は小数時間なので、そのまま写すと払い不足になる＝10/9・11/10 支給で 3人 計1,943円の不足→12/10 支給で追給。画面は時・分で受けて小数（15分＝0.25）で保存する。直すまでは clio `px2_csv_adjust.py` が15分刻みでない値を止める） | Clio | 未 |
