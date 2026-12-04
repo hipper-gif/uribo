@@ -627,9 +627,15 @@ def upload_pdf_to_server(local_pdf: Path, year: int, month: int) -> bool:
 
 def apply_to_db(year: int, month: int, pdf_records: list[dict],
                 alias_map: dict[str, dict], pdf_filename: str,
-                pdf_path: Path | None = None) -> None:
-    """PDFの値を beauty_payroll_monthly + beauty_monthly_data に反映"""
+                pdf_path: Path | None = None) -> bool:
+    """PDFの値を beauty_payroll_monthly + beauty_monthly_data に反映
+
+    全員の反映・店舗別合計・PDF保存がすべて通れば True。1つでも失敗したら False
+    （呼び出し側は終了コード 3 で止める＝爽夏さんへの通知を飛ばさない）。
+    mneme-name-ok: 人の照合は TKC コード→salonboard_staff_alias→employee_id で行い、名前の欄では照合しない
+    """
     print("\n=== DB反映 (--apply) ===")
+    ok_all = True
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     # store_code → store_id (1=寝屋川, 2=守口)
@@ -671,6 +677,7 @@ def apply_to_db(year: int, month: int, pdf_records: list[dict],
             )
         except Exception as e:
             print(f"  ✗ {pdf['name']}: PATCH失敗 {e}")
+            ok_all = False
             continue
 
         # 店舗別集計
@@ -695,6 +702,7 @@ def apply_to_db(year: int, month: int, pdf_records: list[dict],
                 by_store[sid]["transit"] += int(row.get("transit_amount") or 0)
     except Exception as e:
         print(f"  [warn] 交通費集計失敗: {e}")
+        ok_all = False
 
     # 店舗別合計を beauty_monthly_data へ UPSERT
     print("\n=== 月次入力反映 (beauty_monthly_data) ===")
@@ -713,9 +721,14 @@ def apply_to_db(year: int, month: int, pdf_records: list[dict],
         salary = gross - transit
         if salary == 0 and welfare == 0 and transit == 0:
             continue
-        a1 = upsert_monthly_data(store_id, fy, month, 6, salary)
-        a2 = upsert_monthly_data(store_id, fy, month, 11, welfare)
-        a3 = upsert_monthly_data(store_id, fy, month, 7, transit)
+        try:
+            a1 = upsert_monthly_data(store_id, fy, month, 6, salary)
+            a2 = upsert_monthly_data(store_id, fy, month, 11, welfare)
+            a3 = upsert_monthly_data(store_id, fy, month, 7, transit)
+        except Exception as e:
+            print(f"  ✗ {STORE_LABEL[store_id]}: 月次入力の反映に失敗 {e}")
+            ok_all = False
+            continue
         print(
             f"  {STORE_LABEL[store_id]}: 人件費=¥{salary:,} (=支給{gross:,}−通勤{transit:,}) ({a1}) / "
             f"法定福利費=¥{welfare:,} ({a2}) / 交通費=¥{transit:,} ({a3})"
@@ -733,7 +746,9 @@ def apply_to_db(year: int, month: int, pdf_records: list[dict],
         else:
             print(f"  ❌ 未完了: {year}年{month}月分のPDFはサーバーに保存されていません")
             print("     UIの「📄 給与明細PDF」は 404 になります。上のエラーを解消して再実行を。")
+            ok_all = False
         print("=" * 56)
+    return ok_all
 
 
 # ---- Comparison -----------------------------------------------------------
@@ -956,10 +971,13 @@ def main():
 
     if args.apply:
         if args.pdf.suffix.lower() == ".csv":
-            apply_to_db(year, month, pdf_records, alias_map,
-                        (args.pdf_file.name if args.pdf_file else args.pdf.name), args.pdf_file)
+            ok = apply_to_db(year, month, pdf_records, alias_map,
+                             (args.pdf_file.name if args.pdf_file else args.pdf.name), args.pdf_file)
         else:
-            apply_to_db(year, month, pdf_records, alias_map, args.pdf.name, args.pdf)
+            ok = apply_to_db(year, month, pdf_records, alias_map, args.pdf.name, args.pdf)
+        if not ok:
+            print("\n❌ --apply に失敗した所があります（上の ✗ / ❌）。終了コード 3")
+            sys.exit(3)
 
 
 if __name__ == "__main__":
