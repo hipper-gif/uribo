@@ -16,6 +16,8 @@ const TkcCompare = NO_INTERNAL ? null : lazy(() => import('./pages/TkcCompare').
 const GradeTable = NO_INTERNAL ? null : lazy(() => import('./pages/GradeTable'))
 // 増やせる売上: デモ版だけ（ROADMAP R54）
 const DemoGrowth = NO_INTERNAL ? lazy(() => import('./pages/DemoGrowth')) : null
+// 目標の目安をつくる: デモ版だけ（ROADMAP R55）
+const DemoGuide = NO_INTERNAL ? lazy(() => import('./pages/DemoGuide')) : null
 import { ReportSet } from './pages/ReportSet'
 
 // ボトムタブ用ラインアイコン(上部の印刷アイコンと同じストローク言語。currentColorでアクティブ色追従)
@@ -33,6 +35,9 @@ const CalendarIcon = () => (
 const PencilIcon = () => (
   <svg {...svgProps}><path d="M13.4 4.4l2.2 2.2-8.3 8.3-2.9.7.7-2.9 8.3-8.3z" /><path d="M11.9 5.9l2.2 2.2" /></svg>
 )
+const TargetIcon = () => (
+  <svg {...svgProps}><circle cx="10" cy="10" r="6.6" /><circle cx="10" cy="10" r="3.3" /><circle cx="10" cy="10" r="0.6" /></svg>
+)
 const TrendIcon = () => (
   <svg {...svgProps}><path d="M3 15l4.5-4.5 3 3L17 7" /><path d="M12.5 7H17v4.5" /></svg>
 )
@@ -49,7 +54,7 @@ const NAV = [
   { to: '/payroll', label: '給与', idx: '06' },
   { to: '/grades', label: '等級', idx: '07' },
   { to: '/report', label: '報告', idx: '08' },
-  ...(import.meta.env.VITE_DEMO === '1' ? [{ to: '/growth', label: '伸びしろ', idx: '09' }] : []),
+  ...(import.meta.env.VITE_DEMO === '1' ? [{ to: '/growth', label: '伸びしろ', idx: '09' }, { to: '/guide', label: '目安', idx: '10' }] : []),
 ]
 
 // デモ版に出さない画面（社内の等級表・税理士の仕訳に依存するもの）。給与は架空の数字の見本を出す
@@ -175,6 +180,7 @@ export default function App() {
             {Payroll && <Route path="/payroll" element={<Suspense fallback={null}><Payroll /></Suspense>} />}
             {GradeTable && <Route path="/grades" element={<Suspense fallback={null}><GradeTable /></Suspense>} />}
             <Route path="/report" element={<ReportSet />} />
+            {DemoGuide && <Route path="/guide" element={<Suspense fallback={null}><DemoGuide /></Suspense>} />}
             {DemoGrowth && <Route path="/growth" element={<Suspense fallback={null}><DemoGrowth /></Suspense>} />}
             {TkcCompare && <Route path="/tkc-compare" element={<Suspense fallback={null}><TkcCompare /></Suspense>} />}
           </Routes>
@@ -186,7 +192,7 @@ export default function App() {
             { to: '/monthly', label: '月次', icon: <CalendarIcon /> },
             { to: '/entry', label: '入力', icon: <PencilIcon /> },
             { to: '/payroll', label: '給与', icon: <YenIcon /> },
-            ...(NO_INTERNAL ? [{ to: '/growth', label: '伸びしろ', icon: <TrendIcon /> }] : []),
+            ...(NO_INTERNAL ? [{ to: '/growth', label: '伸びしろ', icon: <TrendIcon /> }, { to: '/guide', label: '目安', icon: <TargetIcon /> }] : []),
           ].map(n => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'}
               className={({ isActive }) => `bottom-tab${isActive ? ' active' : ''}`}>
