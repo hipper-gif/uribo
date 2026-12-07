@@ -342,3 +342,39 @@ export async function demoPatch<T>(name: string, filters: Record<string, string>
 }
 
 export function demoStaff<T>(): T { return STAFF.map(r => ({ ...r })) as T }
+
+// ---------- 増やせる売上（デモ版の画面 DemoGrowth.tsx が読む。2026-12-07 ROADMAP R54） ----------
+
+/**
+ * スタッフごとの直近3か月の数（架空）。お客さん1人ずつの記録は持たず、数だけ。
+ * [新規の人数, 新規のうち2回目も来た割合, 来店の延べ人数, そのうち次回の予約を取って帰った割合]
+ */
+const GROWTH_SRC: Record<number, [number, number, number, number][]> = {
+  1: [[42, 0.62, 330, 0.58], [51, 0.48, 290, 0.41], [38, 0.31, 240, 0.29], [12, 0.42, 80, 0.35]],
+  2: [[45, 0.55, 300, 0.52], [40, 0.37, 260, 0.33], [10, 0.40, 70, 0.30]],
+}
+
+/** 次回の予約を取った人／取らなかった人が、その後また来た割合（架空） */
+export const GROWTH_RETURN = { booked: 0.86, notBooked: 0.48 } as const
+
+export interface GrowthStaff {
+  name: string
+  jobTitle: string
+  newCount: number
+  secondRate: number
+  visits: number
+  bookedRate: number
+}
+
+export function demoGrowth(store: number): { months: number; unitPrice: number; staff: GrowthStaff[] } {
+  const ids = STAFF_MAP.filter(m => m.store_id === store).map(m => m.mneme_employee_id)
+  const rows = GROWTH_SRC[store] ?? []
+  return {
+    months: 3,
+    unitPrice: PROFILE[store]?.unit ?? 0,
+    staff: rows.map(([newCount, secondRate, visits, bookedRate], i) => {
+      const s = STAFF.find(x => x.id === ids[i])
+      return { name: String(s?.name ?? ''), jobTitle: String(s?.job_title ?? ''), newCount, secondRate, visits, bookedRate }
+    }),
+  }
+}

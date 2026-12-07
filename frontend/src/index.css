@@ -990,3 +990,10 @@ input { font-family: inherit; }
 }
 .notice-bar.is-error { background: var(--negative); }
 .notice-bar button { flex: none; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; min-height: 24px; }
+
+/* 増やせる売上（デモ版 DemoGrowth）: スマホでは表をやめてスタッフごとのカードにする */
+.growth-cards { display: none; }
+@media (max-width: 640px) {
+  .growth-table { display: none; }
+  .growth-cards { display: block; }
+}
