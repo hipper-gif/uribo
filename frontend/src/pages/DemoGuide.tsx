@@ -4,7 +4,7 @@
  *  - 標準の値は lib/benchmarks.ts（正本＝salon-support docs/benchmarks.md）。出典と確かさを画面に出す
  */
 import { useState } from 'react'
-import { KINDS, PACE, type Kind, type Sure } from '../lib/benchmarks'
+import { NAIL, PACE, type Sure } from '../lib/benchmarks'
 
 const man = (n: number) => `${(n / 10000).toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}万円`
 /** 全角数字・カンマ・空白を受けて数にする */
@@ -14,15 +14,9 @@ const SURE_CHIP: Record<Sure, string> = { '公的機関の調査': 'pos', '公�
 function SureChip({ s }: { s: Sure }) { return <span className={`chip ${SURE_CHIP[s]}`} style={{ fontSize: 11 }}>{s}</span> }
 
 export default function DemoGuide() {
-  const [kind, setKind] = useState<Kind>('nail')
-  const k = KINDS[kind]
+  const k = NAIL
   const [v, setV] = useState({ seats: '4', staff: '3', days: '24', hours: '9', minutes: String(k.minutes), unit: String(k.unitPrice) })
   const [pace, setPace] = useState<string>('mid')
-
-  function pickKind(next: Kind) {
-    setKind(next)
-    setV(x => ({ ...x, minutes: String(KINDS[next].minutes), unit: String(KINDS[next].unitPrice) }))
-  }
 
   const seats = toNum(v.seats), staff = toNum(v.staff), days = toNum(v.days), hours = toNum(v.hours), minutes = toNum(v.minutes), unit = toNum(v.unit)
   const usable = Math.min(seats, staff)
@@ -31,8 +25,9 @@ export default function DemoGuide() {
   const p = PACE.find(x => x.id === pace)!
   const customers = Math.min(maxCustomers, p.perSeat != null ? usable * days * p.perSeat : Math.round(maxCustomers * (p.occ ?? 0)))
   const sales = customers * unit
-  const costs = k.costs.map(c => ({ ...c, amount: sales * c.rate }))
-  const rest = sales - costs.reduce((a, c) => a + c.amount, 0)
+  const costs = k.costs.map(c => ({ ...c, lowAmt: sales * c.low, highAmt: sales * c.high }))
+  const costLow = costs.reduce((a, c) => a + c.lowAmt, 0)
+  const costHigh = costs.reduce((a, c) => a + c.highAmt, 0)
   const perStaff = staff > 0 ? sales / staff : 0
   const ready = maxCustomers > 0 && unit > 0
 
@@ -52,12 +47,7 @@ export default function DemoGuide() {
       <div className="page-head">
         <div>
           <div className="page-title-row"><h1 className="page-title">目標の目安をつくる</h1></div>
-          <div className="page-subtitle">6つ入れるだけで、1か月の売上と費用の目安が出ます</div>
-        </div>
-        <div className="seg" role="tablist">
-          {(Object.keys(KINDS) as Kind[]).map(id => (
-            <button key={id} className="seg-btn" aria-pressed={kind === id} onClick={() => pickKind(id)}><span>{KINDS[id].name}</span></button>
-          ))}
+          <div className="page-subtitle">ネイルサロン · 6つ入れるだけで、1か月の売上と経費の目安が出ます</div>
         </div>
       </div>
 
@@ -71,7 +61,7 @@ export default function DemoGuide() {
           {field('unit', '客単価', '円')}
         </div>
         <div style={{ marginTop: 8, fontSize: 12, color: 'var(--ink-3)' }}>
-          施術時間と客単価は、{k.name}の全国の平均を入れてあります（{k.unitSrc}）。お店の数に直してください。
+          施術時間と客単価は、ネイルの全国の平均を入れてあります（{k.unitSrc}）。お店の数に直してください。
         </div>
       </div>
 
@@ -99,37 +89,43 @@ export default function DemoGuide() {
         </div>
         {ready && k.perStaff && (
           <div className="tnum" style={{ marginTop: 6, fontSize: 13, color: 'var(--ink-3)' }}>
-            スタッフ1人あたり {man(perStaff)}（{k.name}の目安 {man(k.perStaff.value)}・{k.perStaff.src}）
+            スタッフ1人あたり {man(perStaff)}（ネイルの目安 {man(k.perStaff.value)}・{k.perStaff.src}）
           </div>
         )}
       </div>
 
       {ready && (
         <div className="card">
-          <div className="card-head"><div className="card-title">費用の目安（売上に対する割合から）</div></div>
+          <div className="card-head"><div className="card-title">経費の目安（1か月・おおよその幅）</div></div>
           <div style={{ overflowX: 'auto' }}>
             <table className="ltable" style={{ width: '100%' }}>
-              <thead><tr><th className="col-label">項目</th><th>割合</th><th>月の目安</th><th style={{ textAlign: 'left' }}>確かさ・出典</th></tr></thead>
+              <thead><tr><th className="col-label">項目</th><th>月の目安</th><th>売上に対する割合</th><th style={{ textAlign: 'left' }}>確かさ・出典</th></tr></thead>
               <tbody>
                 {costs.map(c => (
                   <tr key={c.label}>
                     <td className="col-label">{c.label}</td>
-                    <td className="num" style={{ textAlign: 'right' }}>{(c.rate * 100).toFixed(1)}%</td>
-                    <td className="num" style={{ textAlign: 'right' }}>{man(c.amount)}</td>
+                    <td className="num" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{man(c.lowAmt)}〜{man(c.highAmt)}</td>
+                    <td className="num" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{Math.round(c.low * 100)}〜{Math.round(c.high * 100)}%</td>
                     <td style={{ fontSize: 12, color: 'var(--ink-3)', textAlign: 'left' }}><SureChip s={c.sure} /> {c.src}</td>
                   </tr>
                 ))}
                 <tr>
-                  <td className="col-label" style={{ fontWeight: 600 }}>残り（その他の経費と利益）</td>
-                  <td className="num" style={{ textAlign: 'right' }}>{sales ? ((rest / sales) * 100).toFixed(1) : '0'}%</td>
-                  <td className="num" style={{ textAlign: 'right', fontWeight: 600 }}>{man(rest)}</td>
+                  <td className="col-label" style={{ fontWeight: 600 }}>経費の合計</td>
+                  <td className="num" style={{ textAlign: 'right', fontWeight: 600, whiteSpace: 'nowrap' }}>{man(costLow)}〜{man(costHigh)}</td>
+                  <td className="num" style={{ textAlign: 'right' }}>{Math.round((costLow / sales) * 100)}〜{Math.round((costHigh / sales) * 100)}%</td>
                   <td />
+                </tr>
+                <tr>
+                  <td className="col-label" style={{ fontWeight: 600 }}>残る額（ほかの経費と利益）</td>
+                  <td className="num" style={{ textAlign: 'right', fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--positive)' }}>{man(sales - costHigh)}〜{man(sales - costLow)}</td>
+                  <td />
+                  <td style={{ fontSize: 12, color: 'var(--ink-3)', textAlign: 'left' }}>ここから備品・保険・予約や会計のソフト・カードの手数料・フランチャイズの加盟料などを払います</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div style={{ padding: '10px 18px', fontSize: 12.5, color: 'var(--ink-3)' }}>
-            目安を目標にして、合わない所だけ直します（本番では「この数で目標にする」で目標の画面に入ります）。
+            目安を目標にして、家賃など分かっている額だけ直します（本番では「この数で目標にする」で目標の画面に入ります）。
           </div>
         </div>
       )}

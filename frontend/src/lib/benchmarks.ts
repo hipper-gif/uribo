@@ -1,54 +1,26 @@
 /**
- * サロン経営の標準値（目標の目安に使う）。2026-12-07 ROADMAP R55・salon-support R13。
+ * ネイルサロン経営の標準値（目標の目安に使う）。2026-12-07 ROADMAP R55・salon-support R13。
+ * 業種はネイルだけ（杉原氏 12/8「それ以外は正確性が落ちすぎる」）。
  * 値の正本＝salon-support repo `docs/benchmarks.md`（出典・確かさ・食い違いはそちら）。ここはその写しで、値を変えるときは先にあちらを直す。
  */
-export type Kind = 'nail' | 'eye' | 'hair'
 export type Sure = '公的機関の調査' | '公的機関の試算' | '業界大手の調査' | '業者の目安'
 
-export interface Ratio { label: string; rate: number; sure: Sure; src: string }
+/** 売上に対する割合の幅（low〜high）。幅は複数の出典の重なり */
+export interface CostRange { label: string; low: number; high: number; sure: Sure; src: string }
 
-export const KINDS: Record<Kind, {
-  name: string
-  unitPrice: number
-  minutes: number
-  unitSrc: string
-  costs: Ratio[]
-  perStaff: { value: number; sure: Sure; src: string } | null
-}> = {
-  nail: {
-    name: 'ネイル', unitPrice: 6270, minutes: 75, unitSrc: 'ホットペッパービューティーアカデミー 美容センサス2025年上期（女性）',
-    costs: [
-      { label: '人件費', rate: 0.42, sure: '公的機関の試算', src: 'J-Net21（中小機構）開業ガイド FC型モデル' },
-      { label: '家賃', rate: 0.08, sure: '公的機関の試算', src: '同上' },
-      { label: '材料', rate: 0.055, sure: '公的機関の試算', src: '同上（4〜7%の中ほど。出典で3〜30%とばらつく）' },
-      { label: '広告・掲載料', rate: 0.035, sure: '公的機関の試算', src: '同上（3〜4%）' },
-      { label: '水道光熱', rate: 0.03, sure: '公的機関の試算', src: '同上' },
-    ],
-    perStaff: { value: 600_000, sure: '公的機関の試算', src: 'J-Net21 開業ガイド（月商180万円÷3人）' },
-  },
-  eye: {
-    name: 'まつげ', unitPrice: 5099, minutes: 57, unitSrc: '美容センサス2025年上期 アイビューティー編（女性）',
-    costs: [
-      { label: '人件費', rate: 0.44, sure: '公的機関の試算', src: 'J-Net21 開業ガイド 大型サロン型（40〜48%）' },
-      { label: '家賃', rate: 0.08, sure: '公的機関の試算', src: '同上' },
-      { label: '材料', rate: 0.075, sure: '公的機関の試算', src: '同上（消耗品5〜10%）' },
-      { label: '広告・掲載料', rate: 0.035, sure: '公的機関の試算', src: '同上（3〜4%）' },
-      { label: '水道光熱', rate: 0.02, sure: '公的機関の試算', src: '同上' },
-    ],
-    perStaff: null,
-  },
-  hair: {
-    name: '美容室', unitPrice: 7668, minutes: 87, unitSrc: '美容センサス2025年上期（女性）',
-    costs: [
-      { label: '人件費', rate: 0.419, sure: '公的機関の調査', src: '日本政策金融公庫 小企業の経営指標調査 2025年度（社保の会社負担込み）' },
-      { label: '材料', rate: 0.15, sure: '公的機関の調査', src: '同上（粗利率84.4%から）' },
-      { label: '家賃', rate: 0.10, sure: '公的機関の試算', src: '公庫 創業の手引 記入例' },
-      { label: '広告・掲載料', rate: 0.01, sure: '公的機関の調査', src: '厚労省 生活衛生関係営業経営実態調査（2015年。今より低く出ている見込み）' },
-      { label: '水道光熱', rate: 0.039, sure: '公的機関の調査', src: '同上' },
-    ],
-    perStaff: { value: 670_000, sure: '公的機関の調査', src: '公庫 2025年度（法人・67〜110万円の下側）' },
-  },
-}
+export const NAIL = {
+  unitPrice: 6270,
+  minutes: 75,
+  unitSrc: 'ホットペッパービューティーアカデミー 美容センサス2025年上期（女性の平均）',
+  costs: [
+    { label: '人件費', low: 0.40, high: 0.45, sure: '公的機関の試算', src: 'J-Net21（中小機構）開業ガイド 41.7%・開業情報サイト 40〜45%' },
+    { label: '家賃', low: 0.08, high: 0.15, sure: '公的機関の試算', src: 'J-Net21 8.3%・業者サイト 10〜15%' },
+    { label: '材料・消耗品', low: 0.04, high: 0.10, sure: '公的機関の試算', src: 'J-Net21 4.4〜6.7%（1人サロンは7〜10%）' },
+    { label: '広告・掲載料', low: 0.03, high: 0.12, sure: '公的機関の試算', src: 'J-Net21 2.8〜3.9%（1人サロンは7〜12%）' },
+    { label: '水道光熱・通信', low: 0.02, high: 0.05, sure: '公的機関の試算', src: 'J-Net21 2.8%・開業情報サイト 1〜5%' },
+  ] as CostRange[],
+  perStaff: { value: 600_000, sure: '公的機関の試算' as Sure, src: 'J-Net21 開業ガイド（月商180万円÷3人）' },
+} as const
 
 /** 稼働の段（1席・1日に何人入るか）。控えめ・ふつう＝公庫 創業の手引の回転数、高め＝業者の目安の稼働率80% */
 export const PACE = [
