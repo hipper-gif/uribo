@@ -10,7 +10,7 @@ const man = (n: number) => `${(n / 10000).toLocaleString('ja-JP', { minimumFract
 /** 全角数字・カンマ・空白を受けて数にする */
 const toNum = (s: string) => Number(s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[,，\s]/g, '')) || 0
 
-const SURE_CHIP: Record<Sure, string> = { '公的機関の調査': 'pos', '公的機関の試算': 'target', '業界大手の調査': 'target', '業者の目安': 'accent' }
+const SURE_CHIP: Record<Sure, string> = { '公的機関の調査': 'pos', '公的機関の試算': 'target', '業界大手の調査': 'target', '業者の目安': 'accent', '実店舗の実績': 'pos' }
 function SureChip({ s }: { s: Sure }) { return <span className={`chip ${SURE_CHIP[s]}`} style={{ fontSize: 11 }}>{s}</span> }
 
 export default function DemoGuide() {
@@ -28,6 +28,7 @@ export default function DemoGuide() {
   const costs = k.costs.map(c => ({ ...c, lowAmt: sales * c.low, highAmt: sales * c.high }))
   const costLow = costs.reduce((a, c) => a + c.lowAmt, 0)
   const costHigh = costs.reduce((a, c) => a + c.highAmt, 0)
+  const costOwn = costs.reduce((a, c) => a + sales * c.own, 0)
   const perStaff = staff > 0 ? sales / staff : 0
   const ready = maxCustomers > 0 && unit > 0
 
@@ -99,13 +100,14 @@ export default function DemoGuide() {
           <div className="card-head"><div className="card-title">経費の目安（1か月・おおよその幅）</div></div>
           <div style={{ overflowX: 'auto' }}>
             <table className="ltable" style={{ width: '100%' }}>
-              <thead><tr><th className="col-label">項目</th><th>月の目安</th><th>売上に対する割合</th><th style={{ textAlign: 'left' }}>確かさ・出典</th></tr></thead>
+              <thead><tr><th className="col-label">項目</th><th>月の目安</th><th>売上に対する割合</th><th>{k.own.label}</th><th style={{ textAlign: 'left' }}>確かさ・出典</th></tr></thead>
               <tbody>
                 {costs.map(c => (
                   <tr key={c.label}>
                     <td className="col-label">{c.label}</td>
                     <td className="num" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{man(c.lowAmt)}〜{man(c.highAmt)}</td>
                     <td className="num" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{Math.round(c.low * 100)}〜{Math.round(c.high * 100)}%</td>
+                    <td className="num" style={{ textAlign: 'right', whiteSpace: 'nowrap' }} title={c.ownNote}>{(c.own * 100).toFixed(1)}%{c.ownNote && <span className="chip-s">{c.ownNote}</span>}</td>
                     <td style={{ fontSize: 12, color: 'var(--ink-3)', textAlign: 'left' }}><SureChip s={c.sure} /> {c.src}</td>
                   </tr>
                 ))}
@@ -113,18 +115,21 @@ export default function DemoGuide() {
                   <td className="col-label" style={{ fontWeight: 600 }}>経費の合計</td>
                   <td className="num" style={{ textAlign: 'right', fontWeight: 600, whiteSpace: 'nowrap' }}>{man(costLow)}〜{man(costHigh)}</td>
                   <td className="num" style={{ textAlign: 'right' }}>{Math.round((costLow / sales) * 100)}〜{Math.round((costHigh / sales) * 100)}%</td>
+                  <td className="num" style={{ textAlign: 'right' }}>{((costOwn / sales) * 100).toFixed(1)}%</td>
                   <td />
                 </tr>
                 <tr>
                   <td className="col-label" style={{ fontWeight: 600 }}>残る額（ほかの経費と利益）</td>
                   <td className="num" style={{ textAlign: 'right', fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--positive)' }}>{man(sales - costHigh)}〜{man(sales - costLow)}</td>
                   <td />
+                  <td className="num" style={{ textAlign: 'right' }}>{man(sales - costOwn)}</td>
                   <td style={{ fontSize: 12, color: 'var(--ink-3)', textAlign: 'left' }}>ここから備品・保険・予約や会計のソフト・カードの手数料・フランチャイズの加盟料などを払います</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div style={{ padding: '10px 18px', fontSize: 12.5, color: 'var(--ink-3)' }}>
+            {k.own.label}＝短い時間・手頃な価格のネイルサロン2店の{k.own.period}の実績（客単価 約{k.own.unitPrice.toLocaleString()}円）。回転で稼ぐ店なので人件費の割合が高めです。高単価のサロンは人件費・材料の割合も回転も変わるので、この列ではなく左の幅を見てください。<br />
             目安を目標にして、家賃など分かっている額だけ直します（本番では「この数で目標にする」で目標の画面に入ります）。
           </div>
         </div>
