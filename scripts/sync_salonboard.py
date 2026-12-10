@@ -44,13 +44,14 @@ from dotenv import load_dotenv
 from playwright.sync_api import Page, sync_playwright
 
 import grade_master
+from env_token import token  # 鍵は環境変数→clio/.env（古い鍵を既定値に持たない）
 
 load_dotenv(Path(__file__).parent / ".env")
 
 API_URL = os.getenv("NICOLIO_API_URL", "https://twinklemark.xsrv.jp/nicolio-api/api.php")
-API_TOKEN = os.getenv("NICOLIO_API_TOKEN", "nicolio_secret_2525xsrv")
+API_TOKEN = token("NICOLIO_API_TOKEN")
 MNEME_API_URL = os.getenv("MNEME_API_URL", "https://twinklemark.xsrv.jp/mneme-api/index.php")
-MNEME_API_TOKEN = os.getenv("MNEME_API_TOKEN", "mneme_secret_2525xsrv")
+MNEME_API_TOKEN = token("MNEME_API_TOKEN")
 
 LOGIN_URL = "https://salonboard.com/login/"
 

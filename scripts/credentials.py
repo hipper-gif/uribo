@@ -19,6 +19,7 @@ import os
 import urllib.parse
 import urllib.request
 from typing import TypedDict
+from env_token import token  # 鍵は環境変数→clio/.env（古い鍵を既定値に持たない）
 
 
 class Credential(TypedDict):
@@ -37,7 +38,7 @@ def _api_url() -> str:
 
 
 def _token() -> str:
-    return os.environ.get("MNEME_API_TOKEN", "mneme_secret_2525xsrv")
+    return token("MNEME_API_TOKEN")
 
 
 def get(service_name: str) -> Credential:

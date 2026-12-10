@@ -36,6 +36,7 @@ from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
+from env_token import token  # 鍵は環境変数→clio/.env（古い鍵を既定値に持たない）
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -43,7 +44,7 @@ if hasattr(sys.stdout, "reconfigure"):
 load_dotenv(Path(__file__).parent / ".env")
 
 API_URL = os.getenv("NICOLIO_API_URL", "https://twinklemark.xsrv.jp/nicolio-api/api.php")
-API_TOKEN = os.getenv("NICOLIO_API_TOKEN", "nicolio_secret_2525xsrv")
+API_TOKEN = token("NICOLIO_API_TOKEN")
 
 SSH_HOST = "twinklemark@sv16114.xserver.jp"
 SSH_PORT = "10022"

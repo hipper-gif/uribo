@@ -30,6 +30,7 @@ import urllib.request
 from datetime import date
 
 import grade_master
+from env_token import token  # 鍵は環境変数→clio/.env（古い鍵を既定値に持たない）
 
 try:  # Windows コンソール(cp932)でも記号を出せるよう UTF-8 に固定
     sys.stdout.reconfigure(encoding="utf-8")
@@ -43,9 +44,9 @@ except ImportError:
     pass
 
 NIC_URL = os.getenv("NICOLIO_API_URL", "https://twinklemark.xsrv.jp/nicolio-api/api.php")
-NIC_TOKEN = os.getenv("NICOLIO_API_TOKEN", "nicolio_secret_2525xsrv")
+NIC_TOKEN = token("NICOLIO_API_TOKEN")
 MNE_URL = os.getenv("MNEME_API_URL", "https://twinklemark.xsrv.jp/mneme-api/index.php")
-MNE_TOKEN = os.getenv("MNEME_API_TOKEN", "mneme_secret_2525xsrv")
+MNE_TOKEN = token("MNEME_API_TOKEN")
 
 # うりぼう雇用形態 → Mneme employees.employment_type 表記
 # ★Mneme employees.employment_type は ENUM('正社員','契約社員','パート','登録ヘルパー')。

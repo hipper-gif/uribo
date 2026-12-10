@@ -1,11 +1,14 @@
 import os, sys, json, pathlib, urllib.request, urllib.parse
 from collections import defaultdict
 from dotenv import load_dotenv
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2] / "scripts"))
+from env_token import token  # 鍵は環境変数→clio/.env（古い鍵を既定値に持たない）
 
 load_dotenv(r"C:\Users\nikon\projects\uribo\scripts\.env")
 S = pathlib.Path(__file__).parent
 API = os.getenv("NICOLIO_API_URL", "https://twinklemark.xsrv.jp/nicolio-api/api.php")
-TOK = os.getenv("NICOLIO_API_TOKEN", "nicolio_secret_2525xsrv")
+TOK = token("NICOLIO_API_TOKEN")
 
 
 def get(p):

@@ -14,6 +14,7 @@ import json
 import os
 import urllib.parse
 import urllib.request
+from env_token import token  # 鍵は環境変数→clio/.env（古い鍵を既定値に持たない）
 
 BEAUTY_DEPT_ID = 3
 
@@ -25,7 +26,7 @@ def _mneme_url() -> str:
 
 
 def _mneme_token() -> str:
-    return os.getenv("MNEME_API_TOKEN", "mneme_secret_2525xsrv")
+    return token("MNEME_API_TOKEN")
 
 # うりぼう雇用形態 → Mneme salary_grades.employment_type
 ETYPE_TO_GRADE_VOCAB = {

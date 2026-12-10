@@ -12,10 +12,11 @@
  *
  * DB接続は SSH経由 mysql(Xserver)。ブラウザ側APIは Nicolioセッション Cookie 認証のため CLI から使えない。
  */
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import {
   parseJournalCsv, aggregateBeauty, TKC_RULES, buildDraftAssignments,
   classifyOutsourcing, classifyOutsourcingBreakdown,
@@ -31,7 +32,18 @@ const SSH_PORT = process.env.URIBO_SSH_PORT ?? '10022'
 const SSH_KEY = process.env.URIBO_SSH_KEY ?? path.join(homedir(), '.ssh', 'id_xserver_panel')
 const DB_NAME = process.env.URIBO_DB_NAME ?? 'twinklemark_nicolio'
 const DB_USER = process.env.URIBO_DB_USER ?? 'twinklemark_app'
-const DB_PASS = process.env.URIBO_DB_PASS ?? 'twinkle2525'
+const DB_PASS = process.env.URIBO_DB_PASS ?? dbPasswordFromMneme()
+
+/** URIBO_DB_PASS が無いときは Mneme credentials から読む（古いパスワードを既定値に持たない＝2026-12-07 ERROR 1045） */
+function dbPasswordFromMneme(): string {
+  const py = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'scripts', 'db_password.py')
+  const r = spawnSync('python', [py], { encoding: 'utf8' })
+  const pw = (r.stdout ?? '').trim()
+  if (r.status !== 0 || !pw) {
+    throw new Error(`DBパスワードが取れません（URIBO_DB_PASS を渡すか、scripts/db_password.py を確かめる）: ${(r.stderr ?? '').trim()}`)
+  }
+  return pw
+}
 
 /** 書き込み対象の data_type。TKC取込は常に実績。--recalc-only のときだけ --data-type 目標 で目標側の預かり税も検算できる */
 let DATA_TYPE: DataType = '実績'

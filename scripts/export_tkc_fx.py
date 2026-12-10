@@ -24,6 +24,7 @@ from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
+from env_token import token  # 鍵は環境変数→clio/.env（古い鍵を既定値に持たない）
 
 # Windows cp932 環境でも日本語/Unicode を出力できるように
 if hasattr(sys.stdout, "reconfigure"):
@@ -32,7 +33,7 @@ if hasattr(sys.stdout, "reconfigure"):
 load_dotenv(Path(__file__).parent / ".env")
 
 API_URL = os.getenv("NICOLIO_API_URL", "https://twinklemark.xsrv.jp/nicolio-api/api.php")
-API_TOKEN = os.getenv("NICOLIO_API_TOKEN", "nicolio_secret_2525xsrv")
+API_TOKEN = token("NICOLIO_API_TOKEN")
 
 # (item_code, 表示名, 行カテゴリ)
 ROW_DEFS = [
