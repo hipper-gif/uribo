@@ -356,6 +356,18 @@ export function Payroll() {
           </select>
           <button className="payroll-btn-primary" onClick={load}>更新</button>
           <button className="payroll-btn-secondary" onClick={openMonthPdf}>給与明細PDF</button>
+          {/* 給与明細に添える一言は Nicolio の画面で書く（保存・表示は Nicolio＝nicolio ADR-0057 D4。うりぼーはリンクだけ） */}
+          {import.meta.env.VITE_DEMO !== '1' && (
+            <a
+              className="payroll-btn-secondary"
+              href="https://twinklemark.xsrv.jp/nicolio/payslip-messages"
+              target="_blank"
+              rel="noopener"
+              style={{ textDecoration: 'none' }}
+            >
+              明細に一言を添える
+            </a>
+          )}
         </div>
       </div>
 

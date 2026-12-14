@@ -138,6 +138,8 @@ TKC（税理士の確定値）とうりぼーは、わざと違えている所�
 - 交通費の正しい値は TKC の明細にしかない（しんせいくんとはまだつながっていない）。`verify_tkc_pdf.py` が明細と突き合わせる〔`verify_tkc_pdf.py` の冒頭〕
 - 給与画面の「取得」ボタンは、PC で `local_runner.py`（localhost:8765）が動いていれば `sync_salonboard.py --with-staff`（サロンボードにログインする古い経路）を流す〔`Payroll.tsx`・`scripts/local_runner.py`〕
 
+- 給与の画面の「明細に一言を添える」は Nicolio の書き込み画面（`/nicolio/payslip-messages`）を開くだけ。一言の保存・表示はうりぼーに持たない（正本は Nicolio `payslip_messages`）〔`Payroll.tsx`〕〔nicolio ADR-0057 D4〕
+
 ## 等級・ランクの履歴
 
 - 基本給の決まりは3層＝等級表（Mneme `salary_grades`）／人ごとのランク・個別加算・期間（うりぼー `beauty_employee_grade`）／今の値の写し（Mneme `employees` の base_salary 等）〔`docs/給与データの仕組みメモ.md` §1〕
