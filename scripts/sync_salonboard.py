@@ -710,7 +710,7 @@ def get_payment_item_id_map() -> dict[str, int]:
     global _payment_item_map_cache
     if _payment_item_map_cache:
         return _payment_item_map_cache
-    qs = urllib.parse.urlencode({"item_code": "like.*sales*"})
+    qs = urllib.parse.urlencode({"item_code": "ilike.*sales*"})
     rows = _api_request("GET", f"beauty_item_master?{qs}")
     if isinstance(rows, list):
         _payment_item_map_cache = {r["item_code"]: int(r["id"]) for r in rows}

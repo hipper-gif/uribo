@@ -64,7 +64,7 @@ def fiscal_year_for(year: int, month: int) -> int:
 def fetch_amounts(year: int, month: int) -> dict[tuple[int, str], int]:
     """{(store_id, item_code): amount} を返す"""
     fy = fiscal_year_for(year, month)
-    qs = urllib.parse.urlencode({"item_code": "like.*sales*"})
+    qs = urllib.parse.urlencode({"item_code": "ilike.*sales*"})
     items = _api_get(f"beauty_item_master?{qs}")
     code_to_id = {r["item_code"]: int(r["id"]) for r in items if isinstance(r, dict)}
     target_ids = [code_to_id.get(d[0]) for d in ROW_DEFS]
