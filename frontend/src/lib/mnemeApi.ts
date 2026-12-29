@@ -22,11 +22,17 @@ export interface MnemeEmployee {
   pension_insurance_premium: number | null
 }
 
-export async function fetchBeautyStaff(): Promise<MnemeEmployee[]> {
-  if (IS_DEMO) return demoStaff<MnemeEmployee[]>()
+// 退職した人（is_active=0）。給与の画面で、退職した月の行に名前を出すためだけに使う。
+// 在籍者の一覧（目標設定の人件費・等級表）には混ぜない。
+export async function fetchBeautyStaffRetired(): Promise<MnemeEmployee[]> {
+  return fetchBeautyStaff('0')
+}
+
+export async function fetchBeautyStaff(active: '1' | '0' = '1'): Promise<MnemeEmployee[]> {
+  if (IS_DEMO) return active === '1' ? demoStaff<MnemeEmployee[]>() : []
   const params = new URLSearchParams({
     or: '(primary_department.eq.美容,departments.cs.{美容})',
-    is_active: 'eq.1',
+    is_active: `eq.${active}`,
     select: 'id,name,employment_type,base_salary,salary_type,job_title,primary_department,departments,health_insurance_enrolled,pension_enrolled,health_insurance_premium,care_insurance_premium,pension_insurance_premium',
   })
   const url = `${API_URL}/mneme/employees?${params}`

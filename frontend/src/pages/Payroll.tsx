@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { apiGet, apiPatch, apiPost } from '../lib/api'
-import { fetchBeautyStaff, type MnemeEmployee } from '../lib/mnemeApi'
+import { fetchBeautyStaff, fetchBeautyStaffRetired, type MnemeEmployee } from '../lib/mnemeApi'
 import { commissionFor, calcTotal } from '../lib/payrollCalc'
 import './Payroll.css'
 
@@ -191,7 +191,8 @@ export function Payroll() {
         month: `eq.${month}`,
         order: 'store_id.asc,total_amount.desc',
       }),
-      fetchBeautyStaff(),
+      // 在籍者＋退職した人（退職した月の行が「(emp=76)」と名前なしで出ていた・2026-12-30）
+      Promise.all([fetchBeautyStaff(), fetchBeautyStaffRetired()]).then(([a, r]) => [...a, ...r]),
       apiGet<CommissionRow[]>('beauty_commission_table', {
         effective_from: `lte.${monthEnd}`,
         order: 'sales_threshold.asc',
